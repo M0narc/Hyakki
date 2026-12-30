@@ -1,0 +1,47 @@
+HYAKKI
+Copyright (c) 2026 M0narc. All rights reserved.
+
+1. OWNERSHIP
+
+This repository and the game "Hyakki", including its source code, game design,
+documentation, text, original art and original audio (the "Work"), belong to
+the copyright holder named above, except for the third-party material
+described in section 4.
+
+2. NO LICENSE GRANTED
+
+Access to this repository does not grant any license to the Work. Without
+prior written permission from the copyright holder, you may not copy, modify,
+publish, distribute, sublicense, sell, or create derivative works from the
+Work, in whole or in part, except where applicable law or the terms of the
+platform hosting this repository allow it.
+
+3. PLAYERS
+
+Copies of the game obtained from an official store or directly from the
+copyright holder may be installed and played for personal use, under the terms
+of that store and any end-user agreement supplied with the game. Recording and
+streaming gameplay, including monetized videos, is allowed.
+
+4. THIRD-PARTY MATERIAL
+
+Third-party material is not covered by sections 1 and 2 and remains under its
+own license. This includes:
+
+  - "Ninja Adventure" asset pack by Pixel-boy and AAA, released under
+    CC0 1.0 Universal.
+    https://pixel-boy.itch.io/ninja-adventure-asset-pack
+
+  - Godot Engine, released under the MIT license. Its license text and
+    third-party notices must accompany distributed builds of the game.
+    https://godotengine.org/license
+
+Third-party assets included in this repository are listed in
+assets/CREDITS.md once added.
+
+5. NO WARRANTY
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE WORK OR ITS
+USE.
