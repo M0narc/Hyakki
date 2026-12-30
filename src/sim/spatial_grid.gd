@@ -8,6 +8,7 @@ const CELL_SIZE := 32.0
 var _cells: Dictionary[Vector2i, Array] = {}
 
 
+## Forgets every unit.
 func clear() -> void:
 	_cells.clear()
 
@@ -35,5 +36,6 @@ func query(position: Vector2, radius: float) -> Array:
 	return found
 
 
+## Cell that contains a position.
 func _cell_at(position: Vector2) -> Vector2i:
 	return Vector2i((position / CELL_SIZE).floor())
