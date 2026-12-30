@@ -1,0 +1,209 @@
+class_name BattleView
+extends Node2D
+## Draws a battle. Only reads it: nothing here changes the night.
+
+const TILE := 16
+const FLOOR_TILES := 32
+const GRASS := Vector2i(176, 192)
+const TUFTS: Array[Vector2i] = [Vector2i(192, 192), Vector2i(208, 192), Vector2i(224, 192), Vector2i(240, 192)]
+const TUFT_CHANCE := 0.12
+
+const FLASH_TIME := 0.12
+const FLASH_COLOR := Color(4.0, 4.0, 4.0)
+const HURT_COLOR := Color(4.0, 0.6, 0.6)
+const NUMBER_COLOR := Color("fff3c9")
+const HERO_NUMBER_COLOR := Color("ff6b5e")
+
+## Effect type to how long it lasts, in seconds.
+const LIFETIMES: Dictionary[StringName, float] = {
+	&"swing": 0.2,
+	&"death": 0.35,
+	&"hit": 0.5,
+	&"hero_hit": 0.6,
+}
+
+var _battle: Battle
+var _effects: Array[Dictionary] = []
+## Unit to seconds of flash left.
+var _flashes: Dictionary[Unit, float] = {}
+var _hero_facing := Vector2.DOWN
+var _hero_walking := false
+var _floor: Texture2D
+
+@onready var _camera: Camera2D = $Camera
+
+
+## Prepares the floor.
+func _ready() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_floor = _make_floor()
+
+
+## Starts drawing another battle, with no effects left from the last one.
+func show_battle(battle: Battle) -> void:
+	_battle = battle
+	_effects.clear()
+	_flashes.clear()
+	_hero_facing = Vector2.DOWN
+	_hero_walking = false
+	_follow_hero()
+
+
+## Call once after every tick, with the same values.
+func advance(delta: float, move: Vector2) -> void:
+	_hero_walking = not move.is_zero_approx()
+	if _hero_walking:
+		_hero_facing = move
+	for effect in _effects:
+		effect.age += delta
+	_effects = _effects.filter(func(effect: Dictionary) -> bool:
+		return effect.age < LIFETIMES[effect.type])
+	for unit: Unit in _flashes.keys():
+		_flashes[unit] -= delta
+		if _flashes[unit] <= 0.0:
+			_flashes.erase(unit)
+	for event in _battle.events:
+		_react_to(event)
+	_follow_hero()
+
+
+## Starts the effect and the flash that go with an event.
+func _react_to(event: Dictionary) -> void:
+	if LIFETIMES.has(event.type):
+		var effect := event.duplicate()
+		effect.age = 0.0
+		_effects.append(effect)
+	match event.type:
+		&"hit":
+			_flashes[event.unit] = FLASH_TIME
+		&"hero_hit":
+			_flashes[_battle.hero] = FLASH_TIME
+		&"swing":
+			_hero_facing = event.direction
+
+
+## Centers the camera on the hero and redraws.
+func _follow_hero() -> void:
+	_camera.position = _battle.hero.position.round()
+	queue_redraw()
+
+
+## Draws the floor, then souls, units and effects over it.
+func _draw() -> void:
+	if _battle == null:
+		return
+	var screen := get_viewport_rect().size
+	var visible_area := Rect2(_camera.position - screen / 2.0, screen)
+	draw_texture_rect_region(_floor, visible_area, visible_area)
+	_draw_souls(visible_area)
+	_draw_units(visible_area.grow(48.0))
+	_draw_effects()
+
+
+## Draws the souls on screen, bobbing.
+func _draw_souls(area: Rect2) -> void:
+	var gem := Sprites.texture("Items/Resource/GemPurple.png")
+	for soul in _battle.souls:
+		if area.has_point(soul.position):
+			var bob := sin(_battle.time * 4.0 + soul.position.x) * 1.5
+			var at: Vector2 = (soul.position + Vector2(0.0, bob)).round()
+			draw_texture_rect(gem, Rect2(at - Vector2(5, 5), Vector2(10, 10)), false)
+
+
+## Draws shadows first, then units from back to front.
+func _draw_units(area: Rect2) -> void:
+	var units: Array[Unit] = []
+	for enemy in _battle.enemies:
+		if area.has_point(enemy.position):
+			units.append(enemy)
+	units.sort_custom(func(a: Unit, b: Unit) -> bool: return _feet(a) < _feet(b))
+	# Always on top, so the player never loses sight of the hero in the horde.
+	units.append(_battle.hero)
+	var shadow := Sprites.texture("Actor/Character/Shadow.png")
+	for unit in units:
+		var width := unit.radius * 2.0
+		var at := unit.position.round() + Vector2(-width / 2.0, unit.radius - 2.0)
+		draw_texture_rect(shadow, Rect2(at.round(), Vector2(width, width * 0.55).round()), false)
+	for unit in units:
+		_draw_unit(unit)
+
+
+## Height of the ground under a unit, used to sort them.
+func _feet(unit: Unit) -> float:
+	return unit.position.y + unit.radius
+
+
+## Draws one unit standing on its feet, tinted if it was just hit.
+func _draw_unit(unit: Unit) -> void:
+	var is_hero := unit == _battle.hero
+	var facing := _hero_facing if is_hero else _battle.hero.position - unit.position
+	# Spreads the steps out, so the horde does not march in time.
+	var time := _battle.time + (unit.get_instance_id() % 97) * 0.13
+	if is_hero:
+		time = _battle.time if _hero_walking else 0.0
+	var frame := Sprites.frame(unit.kind, facing, time)
+	var size: Vector2 = frame.region.size
+	var feet := Vector2(unit.position.x, _feet(unit) + 2.0 + frame.margin)
+	var target := Rect2((feet - Vector2(size.x / 2.0, size.y)).round(), size)
+	if frame.flipped:
+		target.size.x = -size.x
+	var color := Color.WHITE
+	if _flashes.has(unit):
+		color = HURT_COLOR if is_hero else FLASH_COLOR
+	draw_texture_rect_region(frame.texture, target, frame.region, color)
+
+
+## Draws sword swings and smoke, with damage numbers on top.
+func _draw_effects() -> void:
+	for effect in _effects:
+		var progress: float = effect.age / LIFETIMES[effect.type]
+		match effect.type:
+			&"swing":
+				var angle: float = effect.direction.angle()
+				_draw_strip("FX/Attack/SlashCurved/SpriteSheet.png", 4, progress,
+						_battle.hero.position + effect.direction * 6.0, angle, 2.0)
+			&"death":
+				_draw_strip("FX/Smoke/Smoke/SpriteSheet.png", 6, progress, effect.position, 0.0, 1.0)
+	for effect in _effects:
+		if effect.type == &"hit":
+			_draw_number(effect, NUMBER_COLOR)
+		elif effect.type == &"hero_hit":
+			_draw_number(effect, HERO_NUMBER_COLOR)
+
+
+## Draws one frame of an effect whose frames are side by side.
+func _draw_strip(path: String, frames: int, progress: float, at: Vector2, angle: float, zoom: float) -> void:
+	var sheet := Sprites.texture(path)
+	var size := Vector2(sheet.get_width() / float(frames), sheet.get_height())
+	var step := mini(int(progress * frames), frames - 1)
+	draw_set_transform(at.round(), angle, Vector2(zoom, zoom))
+	draw_texture_rect_region(sheet, Rect2(-size / 2.0, size), Rect2(Vector2(step * size.x, 0.0), size))
+	draw_set_transform(Vector2.ZERO)
+
+
+## Draws a damage number that rises and fades.
+func _draw_number(effect: Dictionary, color: Color) -> void:
+	var progress: float = effect.age / LIFETIMES[effect.type]
+	var at: Vector2 = (effect.position + Vector2(-4.0, -12.0 - 12.0 * progress)).round()
+	color.a = minf(1.0, 2.0 - 2.0 * progress)
+	var text := str(roundi(effect.amount))
+	draw_string_outline(GameUi.font(), at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameUi.SMALL, 2, Color(0, 0, 0, color.a))
+	draw_string(GameUi.font(), at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameUi.SMALL, color)
+
+
+## One big picture of grass that repeats, so the floor costs a single draw.
+func _make_floor() -> Texture2D:
+	var tileset := Sprites.texture("Backgrounds/Tilesets/TilesetFloor.png").get_image()
+	tileset.decompress()
+	tileset.convert(Image.FORMAT_RGBA8)
+	var side := FLOOR_TILES * TILE
+	var image := Image.create(side, side, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	for x in FLOOR_TILES:
+		for y in FLOOR_TILES:
+			var tile := GRASS
+			if rng.randf() < TUFT_CHANCE:
+				tile = TUFTS[rng.randi() % TUFTS.size()]
+			image.blit_rect(tileset, Rect2i(tile, Vector2i(TILE, TILE)), Vector2i(x, y) * TILE)
+	return ImageTexture.create_from_image(image)

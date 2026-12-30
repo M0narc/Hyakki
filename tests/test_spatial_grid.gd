@@ -1,12 +1,14 @@
 extends TestCase
 
 
+## Something with a position to put in the grid.
 func _unit(p: Vector2) -> Node2D:
 	var n := Node2D.new()
 	n.position = p
 	return n
 
 
+## A search leaves out what is beyond the radius.
 func test_finds_only_units_in_radius() -> void:
 	var g := SpatialGrid.new()
 	var a := _unit(Vector2(10, 0))
@@ -18,6 +20,7 @@ func test_finds_only_units_in_radius() -> void:
 	b.free()
 
 
+## A search works on both sides of the origin.
 func test_works_across_negative_cells() -> void:
 	var g := SpatialGrid.new()
 	var a := _unit(Vector2(-5, -5))
@@ -26,6 +29,7 @@ func test_works_across_negative_cells() -> void:
 	a.free()
 
 
+## Nothing is found after clearing the grid.
 func test_clear_empties() -> void:
 	var g := SpatialGrid.new()
 	var a := _unit(Vector2.ZERO)

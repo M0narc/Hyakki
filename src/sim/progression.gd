@@ -1,0 +1,73 @@
+class_name Progression
+extends RefCounted
+## Experience, levels and the upgrades taken so far.
+
+const FIRST_LEVEL_XP := 5
+const XP_GROWTH := 8
+## Each rank in a path makes the rest of it likelier, up to a limit, so a
+## build can specialize without being locked in.
+const PATH_WEIGHT := 0.5
+const PATH_WEIGHT_RANKS := 3
+
+var level := 1
+var xp := 0
+## Upgrade id to rank. Upgrades never taken are missing.
+var ranks: Dictionary[StringName, int] = {}
+
+
+## Experience to go from [param from_level] to the next one.
+static func xp_needed(from_level: int) -> int:
+	return FIRST_LEVEL_XP + XP_GROWTH * (from_level - 1)
+
+
+## Rank of an upgrade, 0 if it was never taken.
+func rank(id: StringName) -> int:
+	return ranks.get(id, 0)
+
+
+## Combined ranks of every upgrade in a path.
+func path_ranks(path: StringName, catalog: Dictionary = Upgrades.DATA) -> int:
+	var total := 0
+	for id: StringName in ranks:
+		if catalog.has(id) and catalog[id].path == path:
+			total += ranks[id]
+	return total
+
+
+## Spends the experience for one level. Returns false if there is not enough.
+func try_level_up() -> bool:
+	var needed := xp_needed(level)
+	if xp < needed:
+		return false
+	xp -= needed
+	level += 1
+	return true
+
+
+## Draws distinct upgrades, fewer if the catalog runs out.
+func offer(rng: RandomNumberGenerator, catalog: Dictionary) -> Array[StringName]:
+	var pool: Array[StringName] = []
+	var weights: Array[float] = []
+	for id: StringName in catalog:
+		if _is_available(id, catalog):
+			var focus := mini(path_ranks(catalog[id].path, catalog), PATH_WEIGHT_RANKS)
+			pool.append(id)
+			weights.append(1.0 + PATH_WEIGHT * focus)
+	var drawn: Array[StringName] = []
+	while drawn.size() < Upgrades.OFFER_SIZE and not pool.is_empty():
+		var i := rng.rand_weighted(PackedFloat32Array(weights))
+		drawn.append(pool[i])
+		pool.remove_at(i)
+		weights.remove_at(i)
+	return drawn
+
+
+## Tells whether an upgrade is below its maximum and has its requirements.
+func _is_available(id: StringName, catalog: Dictionary) -> bool:
+	if rank(id) >= catalog[id].max:
+		return false
+	var requires: Dictionary = catalog[id].requires
+	for other: StringName in requires:
+		if rank(other) < requires[other]:
+			return false
+	return true
