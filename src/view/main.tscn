@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/view/main.gd" id="1"]
+[ext_resource type="Script" path="res://src/view/battle_view.gd" id="2"]
+[ext_resource type="Script" path="res://src/view/hud.gd" id="3"]
+[ext_resource type="Script" path="res://src/view/upgrade_menu.gd" id="4"]
+[ext_resource type="Script" path="res://src/view/end_screen.gd" id="5"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1")
+
+[node name="BattleView" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Camera" type="Camera2D" parent="BattleView"]
+
+[node name="Layer" type="CanvasLayer" parent="."]
+
+[node name="Screen" type="Control" parent="Layer"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Hud" type="Control" parent="Layer/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="UpgradeMenu" type="Control" parent="Layer/Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("4")
+
+[node name="Shade" type="ColorRect" parent="Layer/Screen/UpgradeMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.08, 0.65)
+
+[node name="Center" type="CenterContainer" parent="Layer/Screen/UpgradeMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Layer/Screen/UpgradeMenu/Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="Layer/Screen/UpgradeMenu/Center/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Choose your path"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Layer/Screen/UpgradeMenu/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PauseScreen" type="Control" parent="Layer/Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="Layer/Screen/PauseScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.08, 0.65)
+
+[node name="Center" type="CenterContainer" parent="Layer/Screen/PauseScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Layer/Screen/PauseScreen/Center"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Layer/Screen/PauseScreen/Center/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="Help" type="Label" parent="Layer/Screen/PauseScreen/Center/Column"]
+layout_mode = 2
+text = "Press Esc to go on"
+horizontal_alignment = 1
+
+[node name="EndScreen" type="Control" parent="Layer/Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("5")
+
+[node name="Shade" type="ColorRect" parent="Layer/Screen/EndScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.08, 0.75)
+
+[node name="Center" type="CenterContainer" parent="Layer/Screen/EndScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Layer/Screen/EndScreen/Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Layer/Screen/EndScreen/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Summary" type="Label" parent="Layer/Screen/EndScreen/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Again" type="Button" parent="Layer/Screen/EndScreen/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Try again [R]"

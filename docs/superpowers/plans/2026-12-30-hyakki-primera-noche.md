@@ -12,12 +12,13 @@
 
 ## Global Constraints
 
+- Cada función y cada test lleva arriba una descripción `##` breve, en inglés (lo exige `tests/test_docs.gd`)
 - Godot: `D:\Godot\Godot_v4.8-stable_win64_console.exe`; se puede cambiar con la variable `GODOT`.
 - Pantalla 640×360, escalado entero, filtro de textura "nearest", render Compatibility.
 - Los números salen de las tablas de la spec y viven solo en `src/data/`.
 - Código y textos del juego en inglés. Todo texto visible pasa por `tr()`, con el inglés como clave; las traducciones quedan para después.
 - **TDD:** en `src/sim/` y `src/data/` no se escribe código sin un test que falle primero.
-- La raíz del proyecto es el repo `Hyakki`. **El usuario revisa el diff y hace él mismo stage, commit y push.** Quien ejecuta el plan frena después de cada paso, deja los cambios sin commitear y no empieza el siguiente hasta que el usuario diga que ya hizo push.
+- La raíz del proyecto es el repo `Hyakki`. **El usuario revisa el diff y hace él mismo stage, commit y push.** Quien ejecuta el plan completa una tarea entera, deja los cambios sin commitear y frena: no empieza la siguiente hasta que el usuario la revise y dé el ok o pida cambios.
 - Assets: `E:\proyectos\Games\Assets\Ninja Adventure - Asset Pack.zip`. Se copia a `assets/` solo lo que lista la spec, conservando las rutas del pack.
 - Nada de assets, textos ni código de Blood of Rome, Halls of Torment o Total War. Todo asset externo se anota en `assets/CREDITS.md`.
 - Máximo 300 enemigos vivos.
@@ -45,7 +46,7 @@
 | `src/sim/powers.gd` | Ofuda, kitsunebi, raijin |
 | `src/sim/army.gd` | Soldados y órdenes |
 | `src/sim/boss.gd` | Golpe de Shuten-dōji |
-| `src/data/enemies.gd`, `allies.gd`, `upgrades.gd` | Tablas de la spec |
+| `src/data/hero.gd`, `enemies.gd`, `waves.gd`, `allies.gd`, `upgrades.gd` | Tablas de la spec |
 | `src/view/` | Escena, HUD, menús, sprites, sonido |
 | `assets/`, `assets/CREDITS.md` | Arte y sonido usados, con su origen |
 | `tools/simulate.gd` | Noches automáticas para equilibrar |
@@ -126,13 +127,14 @@ func test_clear_empties() -> void:
 ### Task 2: Samurái, katana y enemigos
 
 **Files:**
-- Create: `src/sim/unit.gd`, `src/sim/battle.gd`, `src/sim/spawner.gd`, `src/data/enemies.gd`
-- Test: `tests/test_battle.gd`, `tests/test_spawner.gd`
+- Create: `src/sim/unit.gd`, `src/sim/battle.gd`, `src/sim/spawner.gd`, `src/data/enemies.gd`, `src/data/hero.gd`, `src/data/waves.gd`
+- Test: `tests/test_unit.gd`, `tests/test_battle.gd`, `tests/test_spawner.gd`
 
 **Interfaces:**
 - Consumes: `SpatialGrid`
 - Produces: `Unit` con `kind: StringName, position: Vector2, radius: float, hp: float, max_hp: float, speed: float, damage: float, cooldown: float, reach: float, xp: int, cd_left: float`; `is_alive() -> bool`; `hurt(amount: float) -> bool` (verdadero solo en el golpe que mata)
 - Produces: `Enemies.DATA: Dictionary`, `Enemies.make(kind: StringName, position: Vector2) -> Unit`
+- Produces: `Hero.make() -> Unit`, `Hero.KATANA_ARC: float`
 - Produces: `Battle.new(seed: int)`, `tick(delta: float, move: Vector2) -> void`, `nearest_enemy(from: Vector2, radius: float) -> Unit`, `damage_enemy(enemy: Unit, amount: float) -> void`
 - Produces: en `Battle`: `hero: Unit`, `enemies: Array[Unit]`, `souls: Array[Dictionary]` (`{position, xp}`), `grid`, `rng`, `time: float`, `kills: int`, `outcome: Outcome` (`RUNNING, WON, LOST`), `spawning: bool`, `events: Array[Dictionary]` (`{type: StringName, position: Vector2, ...}`, se vacía al empezar cada paso)
 - Produces: `Spawner.rate_at(time: float) -> float`, `Spawner.kinds_at(time: float) -> Array[StringName]`, `Spawner.tick(battle: Battle, delta: float) -> void`
@@ -157,11 +159,11 @@ func test_clear_empties() -> void:
 | `test_spawn_distance_and_relocation` | nacen a 380 (±0.01); uno a 601 vuelve a 380 |
 
 - [x] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los tests nuevos.
-- [ ] **Step 3:** Implementar `Unit` y `Enemies` con la tabla de la spec. Radios: comunes 6, `oni` 14, `shuten` 20, samurái 6.
-- [ ] **Step 4:** Implementar `Battle`. `delta` se limita a 0.05. Orden del paso: vaciar eventos, tiempo, oleadas, mover samurái, rearmar grilla, mover enemigos hacia el samurái con separación, rearmar grilla, katana, contacto, quitar muertos, resultado. Si dos unidades coinciden exactamente, se separan en una dirección al azar de `rng`.
-- [ ] **Step 5:** Implementar `Spawner` acumulando fracciones de aparición y eligiendo tipo por peso.
-- [ ] **Step 6:** Correr `.\test.cmd`. Esperado: `17 tests, 0 failed`.
-- [ ] **Step 7:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add battle core with hero, katana and waves".
+- [x] **Step 3:** Implementar `Unit` y `Enemies` con la tabla de la spec. Radios: comunes 6, `oni` 14, `shuten` 20, samurái 6.
+- [x] **Step 4:** Implementar `Battle`. `delta` se limita a 0.05. Orden del paso: vaciar eventos, tiempo, oleadas, mover samurái, rearmar grilla, mover enemigos hacia el samurái con separación, rearmar grilla, katana, contacto, quitar muertos, resultado. Si dos unidades coinciden exactamente, se separan en una dirección al azar de `rng`.
+- [x] **Step 5:** Implementar `Spawner` acumulando fracciones de aparición y eligiendo tipo por peso.
+- [x] **Step 6:** Correr `.\test.cmd`. Esperado: `20 tests, 0 failed`.
+- [x] **Step 7:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add battle core with hero, katana and waves".
 
 ### Task 3: Experiencia y mejoras Bushi
 
@@ -176,7 +178,7 @@ func test_clear_empties() -> void:
 - Produces: `Progression` con `level: int` (empieza en 1), `xp: int`, `ranks: Dictionary`; `xp_needed(level: int) -> int`; `rank(id: StringName) -> int`; `path_ranks(path: StringName) -> int`; `offer(rng: RandomNumberGenerator, catalog: Dictionary) -> Array[StringName]`
 - Produces: `Battle.progression`, `Battle.pending: Array[StringName]`, `Battle.choose(id: StringName) -> void`. Mientras `pending` no esté vacío, `tick` no hace nada.
 
-- [ ] **Step 1: Escribir los tests**
+- [x] **Step 1: Escribir los tests**
 
 | Test | Comprobaciones |
 |---|---|
@@ -191,10 +193,10 @@ func test_clear_empties() -> void:
 | `test_choose_rejects_unoffered` | `choose(&"nada")` no cambia rangos ni `pending` |
 | `test_bushi_effects` | `edge` 2 → daño 14; `iai` 2 → espera 0.8; `step` 1 → velocidad 86.4; `hara` 1 con vida 50 → 70 de 120 |
 
-- [ ] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
-- [ ] **Step 3:** Implementar `Progression` y las cuatro mejoras Bushi. Los porcentajes se suman sobre el valor base. El sorteo es ponderado y sin reposición.
-- [ ] **Step 4:** Correr `.\test.cmd`. Esperado: `27 tests, 0 failed`.
-- [ ] **Step 5:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add experience and bushi upgrades".
+- [x] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
+- [x] **Step 3:** Implementar `Progression` y las cuatro mejoras Bushi. Los porcentajes se suman sobre el valor base. El sorteo es ponderado y sin reposición.
+- [x] **Step 4:** Correr `.\test.cmd`. Esperado: `31 tests, 0 failed`.
+- [x] **Step 5:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add experience and bushi upgrades".
 
 ### Task 4: Primera versión jugable, con sprites
 
@@ -208,15 +210,15 @@ func test_clear_empties() -> void:
 - Produces: `Sprites.frame(kind: StringName, facing: Vector2, time: float) -> Dictionary` (`{texture: Texture2D, region: Rect2}`)
 - Produces: `main.gd` con `battle: Battle` y `start(seed: int) -> void`; `BattleView.show_battle(battle: Battle) -> void`; `UpgradeMenu.open(ids: Array[StringName], ranks: Dictionary) -> void` y señal `chosen(id: StringName)`; `EndScreen.open(won: bool, time: float, kills: int) -> void` y señal `restart`
 
-- [ ] **Step 1:** Escribir `test_view_smoke.gd`: instanciar `main.tscn`, llamar `start(1)` y comprobar `battle.outcome == RUNNING`; que `UpgradeMenu.open([&"edge", &"iai", &"hara"], {})` muestre 3 botones; y que la señal `chosen` lleve el id del botón pulsado. En `test_sprites.gd`: `hero` y cada id de `Enemies.DATA` dan una textura no nula y una región dentro de ella; mirar a la izquierda y a la derecha da regiones distintas para `kappa`; cada imagen de `assets/` figura en `CREDITS.md`.
-- [ ] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
-- [ ] **Step 3:** Copiar los sprites del samurái, los enemigos, el corte, las almas y el piso según la tabla de la spec, y anotarlos en `CREDITS.md`. Implementar `Sprites`; los enemigos sin dirección propia (`oni`, `shuten`) se espejan según hacia dónde miran.
-- [ ] **Step 4:** Implementar la vista. `main.gd` llama a `tick` en `_physics_process`. `BattleView` dibuja con `_draw()` los sprites ordenados por altura, el corte, destello al recibir daño y números, sobre un piso repetido con detalles que permitan notar el movimiento. La cámara sigue al samurái.
-- [ ] **Step 5:** Implementar HUD según el boceto de la spec, menú con 1/2/3 y clic, pausa con Esc y al perder el foco, y pantalla final con reinicio.
-- [ ] **Step 6:** Crear `run.cmd`, que abre el juego con la misma variable `GODOT`.
-- [ ] **Step 7:** Correr `.\test.cmd`. Esperado: `0 failed`.
-- [ ] **Step 8:** Abrir `.\run.cmd`, jugar 2 minutos y sacar capturas: moverse, subir de nivel con teclado y con clic, pausar, morir y reiniciar.
-- [ ] **Step 9:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add playable view with sprites".
+- [x] **Step 1:** Escribir `test_view_smoke.gd`: instanciar `main.tscn`, llamar `start(1)` y comprobar `battle.outcome == RUNNING`; que `UpgradeMenu.open([&"edge", &"iai", &"hara"], {})` muestre 3 botones; y que la señal `chosen` lleve el id del botón pulsado. En `test_sprites.gd`: `hero` y cada id de `Enemies.DATA` dan una textura no nula y una región dentro de ella; mirar a la izquierda y a la derecha da regiones distintas para `kappa`; cada imagen de `assets/` figura en `CREDITS.md`.
+- [x] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
+- [x] **Step 3:** Copiar los sprites del samurái, los enemigos, el corte, las almas y el piso según la tabla de la spec, y anotarlos en `CREDITS.md`. Implementar `Sprites`; los enemigos sin dirección propia (`oni`, `shuten`) se espejan según hacia dónde miran.
+- [x] **Step 4:** Implementar la vista. `main.gd` llama a `tick` en `_physics_process`. `BattleView` dibuja con `_draw()` los sprites ordenados por altura, el corte, destello al recibir daño y números, sobre un piso repetido con detalles que permitan notar el movimiento. La cámara sigue al samurái.
+- [x] **Step 5:** Implementar HUD según el boceto de la spec, menú con 1/2/3 y clic, pausa con Esc y al perder el foco, y pantalla final con reinicio.
+- [x] **Step 6:** Crear `run.cmd`, que abre el juego con la misma variable `GODOT`.
+- [x] **Step 7:** Correr `.\test.cmd`. Esperado: `0 failed`.
+- [x] **Step 8:** Abrir `.\run.cmd`, jugar 2 minutos y sacar capturas: moverse, subir de nivel con teclado y con clic, pausar, morir y reiniciar.
+- [x] **Step 9:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add playable view with sprites".
 
 **Pausa: el usuario lo juega y opina antes de seguir.**
 

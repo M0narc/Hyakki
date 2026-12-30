@@ -1,0 +1,22 @@
+# Third-party assets
+
+## Ninja Adventure Asset Pack
+
+- Authors: [Pixel-boy](https://pixel-boy.itch.io/) and [AAA](https://www.instagram.com/challenger.aaa/)
+- Source: https://pixel-boy.itch.io/ninja-adventure-asset-pack
+- License: CC0 1.0 Universal, which allows commercial use. Full text in `ninja_adventure/LICENSE.txt`.
+
+Files used, unmodified and with the paths they have in the pack:
+
+- `ninja_adventure/Actor/Boss/DemonCyclop/Walk.png`
+- `ninja_adventure/Actor/Boss/GiantRedSamurai/Walk.png`
+- `ninja_adventure/Actor/Character/SamuraiBlue/SpriteSheet.png`
+- `ninja_adventure/Actor/Character/Shadow.png`
+- `ninja_adventure/Actor/Monster/KappaGreen/SpriteSheet.png`
+- `ninja_adventure/Actor/Monster/LanternRed/SpriteSheet.png`
+- `ninja_adventure/Actor/Monster/Spirit/SpriteSheet.png`
+- `ninja_adventure/Backgrounds/Tilesets/TilesetFloor.png`
+- `ninja_adventure/FX/Attack/SlashCurved/SpriteSheet.png`
+- `ninja_adventure/FX/Smoke/Smoke/SpriteSheet.png`
+- `ninja_adventure/Items/Resource/GemPurple.png`
+- `ninja_adventure/Ui/Font/NormalFont.ttf`
