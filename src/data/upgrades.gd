@@ -16,4 +16,12 @@ const DATA: Dictionary[StringName, Dictionary] = {
 			requires = {}, text = "+20 max health, heals 20"},
 	&"step": {name = "Light Step", path = &"bushi", max = 3, amount = 0.08,
 			requires = {}, text = "+8% movement speed"},
+	&"ofuda": {name = "Ofuda", path = &"onmyodo", max = 5, amount = 1.0,
+			requires = {}, text = "+1 talisman that seeks enemies"},
+	&"kitsunebi": {name = "Kitsunebi", path = &"onmyodo", max = 5, amount = 1.0,
+			requires = {}, text = "+1 fox fire circling you"},
+	&"raijin": {name = "Raijin's Wrath", path = &"onmyodo", max = 5, amount = 1.0,
+			requires = {}, text = "+1 lightning bolt from the sky"},
+	&"seal": {name = "Onmyōji's Seal", path = &"onmyodo", max = 5, amount = 0.15,
+			requires = {}, text = "+15% damage for all powers"},
 }

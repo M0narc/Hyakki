@@ -225,7 +225,7 @@ func test_clear_empties() -> void:
 ### Task 5: Camino Onmyōdō
 
 **Files:**
-- Create: `src/sim/powers.gd`
+- Create: `src/sim/powers.gd`, `src/data/spells.gd`
 - Modify: `src/data/upgrades.gd`, `src/sim/battle.gd`, `src/view/battle_view.gd`
 - Test: `tests/test_powers.gd`
 
@@ -233,7 +233,7 @@ func test_clear_empties() -> void:
 - Consumes: `Battle.nearest_enemy`, `Battle.damage_enemy`, `Progression.rank`
 - Produces: `Powers.tick(battle: Battle, delta: float) -> void`, `Powers.projectiles: Array[Dictionary]` (`{position, target, damage}`), `Powers.orbit_positions(battle: Battle) -> Array[Vector2]`; eventos `&"bolt"`; `Battle.powers`
 
-- [ ] **Step 1: Escribir los tests.** Todos con la katana desactivada (`hero.damage = 0`).
+- [x] **Step 1: Escribir los tests.** Todos con la katana desactivada (`hero.damage = 0`).
 
 | Test | Comprobaciones |
 |---|---|
@@ -245,11 +245,11 @@ func test_clear_empties() -> void:
 | `test_seal_scales` | `seal` 2: ofuda hace 10.4 |
 | `test_no_target_keeps_charge` | sin enemigos 10 s no hay errores; al aparecer uno, `raijin` cae en el primer paso |
 
-- [ ] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
-- [ ] **Step 3:** Implementar `Powers` y agregar las cuatro mejoras. El ofuda vuela a 180 px/s y busca hasta 200 px; los fuegos dan una vuelta cada 2 s.
-- [ ] **Step 4:** Copiar y acreditar los sprites de poderes de la spec; dibujar talismanes, fuegos y rayos.
-- [ ] **Step 5:** Correr `.\test.cmd`. Esperado: `0 failed`.
-- [ ] **Step 6:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add onmyodo path".
+- [x] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
+- [x] **Step 3:** Implementar `Powers` y agregar las cuatro mejoras. El ofuda vuela a 180 px/s y busca hasta 200 px; los fuegos dan una vuelta cada 2 s.
+- [x] **Step 4:** Copiar y acreditar los sprites de poderes de la spec; dibujar talismanes, fuegos y rayos.
+- [x] **Step 5:** Correr `.\test.cmd`. Esperado: `0 failed`.
+- [x] **Step 6:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add onmyodo path".
 
 ### Task 6: Camino Ejército
 
@@ -360,3 +360,18 @@ func test_clear_empties() -> void:
 - [ ] **Step 8:** Correr `.\test.cmd`. Esperado: `0 failed`. Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "balance first night and add windows export".
 
 **Cierre: el usuario juega una noche con cada camino. Los números los aprueba esa partida, no la simulación.**
+
+### Task 10: Configuración de Claude para el repo
+
+Pedida por el usuario el 2026-12-31, para después de las demás. No cambia el juego.
+
+**Files:**
+- Create: `CLAUDE.md`, `.claude/settings.json`, `.claude/skills/new-test/SKILL.md`, `.claude/rules/`
+- Modify: `.gitignore` (agrega `.claude/settings.local.json`)
+
+- [ ] **Step 1:** Escribir `CLAUDE.md`, corto: qué es Hyakki, cómo correr el juego y los tests, y las reglas de trabajo ya acordadas (inglés en el código, descripción en cada función, TDD, el usuario hace los commits, un commit por tarea).
+- [ ] **Step 2:** Escribir `.claude/settings.json` con los permisos de `test.cmd` y `run.cmd`. Mostrarle al usuario cada permiso y hook antes de agregarlo.
+- [ ] **Step 3:** Escribir la skill `new-test` con el formato de los tests del proyecto, y reglas separadas para `src/sim/` y `src/view/`.
+- [ ] **Step 4:** Decidir con el usuario si hacen falta `.claude/agents/` y `.mcp.json`. No crearlos vacíos.
+- [ ] **Step 5:** Abrir una sesión nueva y comprobar que lee las reglas.
+- [ ] **Step 6:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add claude configuration".
