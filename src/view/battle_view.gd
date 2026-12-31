@@ -8,9 +8,19 @@ const GRASS := Vector2i(176, 192)
 const TUFTS: Array[Vector2i] = [Vector2i(192, 192), Vector2i(208, 192), Vector2i(224, 192), Vector2i(240, 192)]
 const TUFT_CHANCE := 0.12
 
+const OFUDA_SIZE := Vector2(12, 12)
+const FIRE_FRAMES := 12
+## Frames of the fire sheet where it burns steadily.
+const FIRE_LOOP := Vector2i(2, 7)
+const FIRE_FPS := 10.0
+const BOLT_ZOOM := 2.0
+const BOLT_GLOW := Color(1.0, 0.95, 0.6, 0.35)
+
 const FLASH_TIME := 0.12
 const FLASH_COLOR := Color(4.0, 4.0, 4.0)
 const HURT_COLOR := Color(4.0, 0.6, 0.6)
+## Older numbers are dropped, or they would hide the horde.
+const MAX_NUMBERS := 40
 const NUMBER_COLOR := Color("fff3c9")
 const HERO_NUMBER_COLOR := Color("ff6b5e")
 
@@ -18,6 +28,7 @@ const HERO_NUMBER_COLOR := Color("ff6b5e")
 const LIFETIMES: Dictionary[StringName, float] = {
 	&"swing": 0.2,
 	&"death": 0.35,
+	&"bolt": 0.35,
 	&"hit": 0.5,
 	&"hero_hit": 0.6,
 }
@@ -29,14 +40,16 @@ var _flashes: Dictionary[Unit, float] = {}
 var _hero_facing := Vector2.DOWN
 var _hero_walking := false
 var _floor: Texture2D
+var _fox_fire: Texture2D
 
 @onready var _camera: Camera2D = $Camera
 
 
-## Prepares the floor.
+## Prepares the pictures that are not in the pack as they are.
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_floor = _make_floor()
+	_fox_fire = _make_fox_fire()
 
 
 ## Starts drawing another battle, with no effects left from the last one.
@@ -88,7 +101,7 @@ func _follow_hero() -> void:
 	queue_redraw()
 
 
-## Draws the floor, then souls, units and effects over it.
+## Draws the floor, then souls, units, powers and effects over it.
 func _draw() -> void:
 	if _battle == null:
 		return
@@ -97,6 +110,7 @@ func _draw() -> void:
 	draw_texture_rect_region(_floor, visible_area, visible_area)
 	_draw_souls(visible_area)
 	_draw_units(visible_area.grow(48.0))
+	_draw_powers()
 	_draw_effects()
 
 
@@ -153,7 +167,23 @@ func _draw_unit(unit: Unit) -> void:
 	draw_texture_rect_region(frame.texture, target, frame.region, color)
 
 
-## Draws sword swings and smoke, with damage numbers on top.
+## Draws the fox fires and the talismans in flight.
+func _draw_powers() -> void:
+	var size := Vector2(_fox_fire.get_width() / float(FIRE_FRAMES), _fox_fire.get_height())
+	var fires := _battle.powers.orbit_positions(_battle)
+	for i in fires.size():
+		var step := FIRE_LOOP.x + (int(_battle.time * FIRE_FPS) + i) % (FIRE_LOOP.y - FIRE_LOOP.x)
+		var target := Rect2((fires[i] - size).round(), size * 2.0)
+		draw_texture_rect_region(_fox_fire, target, Rect2(Vector2(step * size.x, 0.0), size))
+	var paper := Sprites.texture("Items/Object/Paper.png")
+	for ofuda in _battle.powers.projectiles:
+		var to_target: Vector2 = ofuda.target.position - ofuda.position
+		draw_set_transform(ofuda.position.round(), to_target.angle())
+		draw_texture_rect(paper, Rect2(-OFUDA_SIZE / 2.0, OFUDA_SIZE), false)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Draws sword swings, lightning and smoke, with damage numbers on top.
 func _draw_effects() -> void:
 	for effect in _effects:
 		var progress: float = effect.age / LIFETIMES[effect.type]
@@ -162,13 +192,18 @@ func _draw_effects() -> void:
 				var angle: float = effect.direction.angle()
 				_draw_strip("FX/Attack/SlashCurved/SpriteSheet.png", 4, progress,
 						_battle.hero.position + effect.direction * 6.0, angle, 2.0)
+			&"bolt":
+				var glow := BOLT_GLOW
+				glow.a *= 1.0 - progress
+				draw_circle(effect.position.round(), Spells.RAIJIN_RADIUS, glow)
+				# The sheet is 28 px tall: its lower end touches the target.
+				_draw_strip("FX/Elemental/Thunder/SpriteSheet.png", 8, progress,
+						effect.position + Vector2(0.0, -14.0 * BOLT_ZOOM), 0.0, BOLT_ZOOM)
 			&"death":
 				_draw_strip("FX/Smoke/Smoke/SpriteSheet.png", 6, progress, effect.position, 0.0, 1.0)
-	for effect in _effects:
-		if effect.type == &"hit":
-			_draw_number(effect, NUMBER_COLOR)
-		elif effect.type == &"hero_hit":
-			_draw_number(effect, HERO_NUMBER_COLOR)
+	var numbers := _effects.filter(func(effect: Dictionary) -> bool: return effect.has("amount"))
+	for effect: Dictionary in numbers.slice(-MAX_NUMBERS):
+		_draw_number(effect, NUMBER_COLOR if effect.type == &"hit" else HERO_NUMBER_COLOR)
 
 
 ## Draws one frame of an effect whose frames are side by side.
@@ -189,6 +224,18 @@ func _draw_number(effect: Dictionary, color: Color) -> void:
 	var text := str(roundi(effect.amount))
 	draw_string_outline(GameUi.font(), at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameUi.SMALL, 2, Color(0, 0, 0, color.a))
 	draw_string(GameUi.font(), at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameUi.SMALL, color)
+
+
+## The pack's fire is orange. Swapping red and blue turns it ghostly.
+func _make_fox_fire() -> Texture2D:
+	var image := Sprites.texture("FX/Particle/Fire.png").get_image()
+	image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	for x in image.get_width():
+		for y in image.get_height():
+			var color := image.get_pixel(x, y)
+			image.set_pixel(x, y, Color(color.b, maxf(color.g, 0.6), color.r, color.a))
+	return ImageTexture.create_from_image(image)
 
 
 ## One big picture of grass that repeats, so the floor costs a single draw.

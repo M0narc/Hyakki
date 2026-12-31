@@ -17,6 +17,9 @@ Files used, unmodified and with the paths they have in the pack:
 - `ninja_adventure/Actor/Monster/Spirit/SpriteSheet.png`
 - `ninja_adventure/Backgrounds/Tilesets/TilesetFloor.png`
 - `ninja_adventure/FX/Attack/SlashCurved/SpriteSheet.png`
+- `ninja_adventure/FX/Elemental/Thunder/SpriteSheet.png`
+- `ninja_adventure/FX/Particle/Fire.png`
 - `ninja_adventure/FX/Smoke/Smoke/SpriteSheet.png`
+- `ninja_adventure/Items/Object/Paper.png`
 - `ninja_adventure/Items/Resource/GemPurple.png`
 - `ninja_adventure/Ui/Font/NormalFont.ttf`

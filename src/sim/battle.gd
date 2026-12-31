@@ -18,6 +18,7 @@ var grid := SpatialGrid.new()
 var spawner := Spawner.new()
 var hero := Hero.make()
 var progression := Progression.new()
+var powers := Powers.new()
 ## Upgrades to choose from. The night waits while there are any.
 var pending: Array[StringName] = []
 var enemies: Array[Unit] = []
@@ -53,6 +54,7 @@ func tick(delta: float, move: Vector2) -> void:
 	_move_enemies(delta)
 	_rebuild_grid()
 	_swing_katana(delta)
+	powers.tick(self, delta)
 	_touch_hero(delta)
 	_remove_dead()
 	_collect_souls()
