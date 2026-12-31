@@ -1,7 +1,8 @@
 class_name Upgrades
 extends RefCounted
 ## Everything a level-up can offer. "amount" is the effect of one rank; "name"
-## and "text" are shown to the player through tr().
+## and "text" are shown to the player through tr(). "requires" lists the ranks
+## needed first, all of them; "needs_any", upgrades of which one is enough.
 
 const OFFER_SIZE := 3
 ## Given instead of a choice when there is nothing left to offer.
@@ -23,5 +24,6 @@ const DATA: Dictionary[StringName, Dictionary] = {
 	&"raijin": {name = "Raijin's Wrath", path = &"onmyodo", max = 5, amount = 1.0,
 			requires = {}, text = "+1 lightning bolt from the sky"},
 	&"seal": {name = "Onmyōji's Seal", path = &"onmyodo", max = 5, amount = 0.15,
-			requires = {}, text = "+15% damage for all powers"},
+			requires = {}, needs_any = [&"ofuda", &"kitsunebi", &"raijin"],
+			text = "+15% damage for all powers"},
 }

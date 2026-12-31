@@ -243,6 +243,7 @@ func test_clear_empties() -> void:
 | `test_kitsunebi_hits_every_half_second` | un `oni` sin moverse sobre la órbita no recibe del mismo fuego más de un golpe cada 0,5 s |
 | `test_raijin_area` | rango 1, dos `oni` a 10 px entre sí: ambos pierden 25 |
 | `test_seal_scales` | `seal` 2: ofuda hace 10.4 |
+| `test_seal_needs_a_power` | `seal` no se ofrece sin poderes; con cualquiera de los tres, sí |
 | `test_no_target_keeps_charge` | sin enemigos 10 s no hay errores; al aparecer uno, `raijin` cae en el primer paso |
 
 - [x] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
@@ -268,6 +269,7 @@ func test_clear_empties() -> void:
 |---|---|
 | `test_choose_yari_recruits` | elegir `yari` → un soldado con vida 40 |
 | `test_samurai_needs_three_yari` | no se ofrece con `yari` 2; con `yari` 3 aparece en 200 ofertas |
+| `test_sashimono_needs_a_soldier` | no se ofrece sin soldados; con `yari` o `yumi` 1, sí (`needs_any`, como `seal`) |
 | `test_escort_ignores_far_enemy` | enemigo a 150 px del samurái: el soldado queda a menos de 70 |
 | `test_charge_chases` | misma situación tras `toggle_order()`: el soldado se acerca al enemigo |
 | `test_enemy_hurts_soldier` | `oni` tocando a un `yari` → vida 22 |
