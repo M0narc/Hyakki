@@ -136,3 +136,18 @@ func test_no_target_keeps_charge() -> void:
 func test_onmyodo_is_offered() -> void:
 	for id: StringName in [&"ofuda", &"kitsunebi", &"raijin", &"seal"]:
 		ok(Upgrades.DATA.has(id), "%s is missing" % id)
+
+
+## The seal is only offered to someone who already has a power to improve.
+func test_seal_needs_a_power() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	for power: StringName in [&"", &"edge", &"ofuda", &"kitsunebi", &"raijin"]:
+		var progression := Progression.new()
+		if power != &"":
+			progression.ranks[power] = 1
+		var times := 0
+		for i in 200:
+			times += progression.offer(rng, Upgrades.DATA).count(&"seal")
+		var expected := power in [&"ofuda", &"kitsunebi", &"raijin"]
+		eq(times > 0, expected, "offered with '%s'" % power)

@@ -72,11 +72,11 @@ Son puntos de partida; el último paso del plan los ajusta.
 | `ofuda` | Ofuda | Onmyōdō | +1 talismán que persigue; daño 8, cada 2,0 s | 5 |
 | `kitsunebi` | Kitsunebi | Onmyōdō | +1 fuego que orbita a 40 px; daño 6, golpea cada 0,5 s | 5 |
 | `raijin` | Raijin's Wrath | Onmyōdō | +1 rayo; daño 25 en radio 24, cada 3,0 s, a menos de 160 px | 5 |
-| `seal` | Onmyōji's Seal | Onmyōdō | +15 % daño de poderes | 5 |
+| `seal` | Onmyōji's Seal | Onmyōdō | +15 % daño de poderes; requiere algún poder | 5 |
 | `yari` | Yari Ashigaru | Ejército | +1 soldado | 5 |
 | `yumi` | Yumi Archer | Ejército | +1 soldado | 5 |
 | `samurai` | Samurai Retainer | Ejército | +1 soldado; requiere `yari` 3 | 3 |
-| `sashimono` | War Banner | Ejército | +15 % vida y daño de soldados | 5 |
+| `sashimono` | War Banner | Ejército | +15 % vida y daño de soldados; requiere algún soldado | 5 |
 
 **Oferta:** 3 mejoras distintas al azar, sin las que están al máximo ni las que tienen requisitos pendientes. El peso de cada una es `1 + 0,5 × min(rangos en su camino, 3)`, para que especializarse sea posible sin ser obligatorio. La primera oferta trae siempre una de cada camino. Si no queda ninguna, se cura 20 de vida y se sigue.
 

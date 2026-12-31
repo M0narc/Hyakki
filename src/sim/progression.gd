@@ -70,4 +70,5 @@ func _is_available(id: StringName, catalog: Dictionary) -> bool:
 	for other: StringName in requires:
 		if rank(other) < requires[other]:
 			return false
-	return true
+	var needs_any: Array = catalog[id].get("needs_any", [])
+	return needs_any.is_empty() or needs_any.any(func(other: StringName) -> bool: return rank(other) > 0)
