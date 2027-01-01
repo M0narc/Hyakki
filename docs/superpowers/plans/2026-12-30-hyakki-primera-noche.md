@@ -263,7 +263,7 @@ func test_clear_empties() -> void:
 - Consumes: `Unit`, `Battle.nearest_enemy`, `Battle.damage_enemy`, `Progression`
 - Produces: `Allies.DATA`; `Army.units: Array[Unit]`, `Army.order: Order` (`ESCORT, CHARGE`), `Army.fallen: Array[Dictionary]` (`{kind, left}`), `Army.recruit(kind: StringName, battle: Battle) -> void`, `Army.tick(battle: Battle, delta: float) -> void`; `Battle.army`, `Battle.toggle_order() -> void`
 
-- [ ] **Step 1: Escribir los tests.** Con `hero.damage = 0`.
+- [x] **Step 1: Escribir los tests.** Con `hero.damage = 0`.
 
 | Test | Comprobaciones |
 |---|---|
@@ -278,12 +278,14 @@ func test_clear_empties() -> void:
 | `test_archer_without_target` | 5 s sin enemigos: sin errores y con el disparo listo |
 | `test_first_offer_has_three_paths` | 50 semillas: la primera oferta trae un id de cada camino |
 
-- [ ] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
-- [ ] **Step 3:** Implementar `Army` y agregar las cuatro mejoras. Escolta: puestos repartidos en un círculo de 28 px. Los enemigos van al blanco más cercano entre el samurái y los soldados a menos de 40 px. Las bajas de los soldados dan almas normales.
-- [ ] **Step 4:** Hacer que la primera oferta elija una mejora de cada camino.
-- [ ] **Step 5:** Copiar y acreditar los sprites de soldados y armas; agregar cada id de `Allies.DATA` a `test_sprites.gd`. Dibujar soldados con un aro bajo los pies que los distinga de los enemigos, y mostrar la orden en el HUD, con Espacio para cambiarla.
-- [ ] **Step 6:** Correr `.\test.cmd`. Esperado: `0 failed`.
-- [ ] **Step 7:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add army path".
+- [x] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
+- [x] **Step 3:** Implementar `Army` y agregar las cuatro mejoras. Escolta: puestos repartidos en un círculo de 28 px. Los enemigos van al blanco más cercano entre el samurái y los soldados a menos de 40 px. Las bajas de los soldados dan almas normales.
+- [x] **Step 4:** Hacer que la primera oferta elija una mejora de cada camino.
+- [x] **Step 5:** Copiar y acreditar los sprites de soldados y armas; agregar cada id de `Allies.DATA` a `test_sprites.gd`. Dibujar soldados con un aro bajo los pies que los distinga de los enemigos, y mostrar la orden en el HUD, con Espacio para cambiarla.
+- [x] **Step 6:** Correr `.\test.cmd`. Esperado: `0 failed`.
+- [x] **Step 7:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add army path".
+
+> **Cambio de rumbo (2027-01-01):** antes de la tarea 7 entraron los personajes, con su propio [diseño](../specs/2027-01-01-personajes-design.md), ya implementado. Después, como tickets separados: **guardado** (menú principal y 4 slots, con su [diseño](../specs/2027-01-01-guardado-design.md) propuesto) y **selección de noche**. La tarea 9 deberá equilibrar personajes, no caminos mezclados. En la tarea 7, el golpe del jefe también debe poder frenarse con la barrera del Onmyōji (`Powers.block_hit`).
 
 ### Task 7: Shuten-dōji y final de la noche
 
@@ -354,7 +356,7 @@ func test_clear_empties() -> void:
 
 - [ ] **Step 1:** Implementar el jugador automático: se aleja de los enemigos cercanos, busca almas si está libre, esquiva la marca del jefe y elige primero su camino. Pasos de 0.05 s.
 - [ ] **Step 2:** Correr los cuatro caminos en paralelo, un proceso cada uno, con 6 semillas.
-- [ ] **Step 3:** Ajustar solo `src/data/` hasta que cada camino gane entre 2 y 5 de 6 noches. Si algún número fijado en un test cambia, actualizar el test y la spec en la misma tarea.
+- [ ] **Step 3:** Ajustar solo `src/data/` hasta que cada camino gane entre 2 y 5 de 6 noches. Si algún número fijado en un test cambia, actualizar el test y la spec en la misma tarea. Dato de la tarea 6: en dos partidas automáticas con ejército, a los 3:20 estaban caídos 6 de 6 y 5 de 6 soldados.
 - [ ] **Step 4:** Confirmar con 6 semillas distintas, para no ajustar a las primeras.
 - [ ] **Step 5:** Medir en el juego abierto, con 300 enemigos y 13 soldados: 60 fps. Si no llega, usar la skill Godot Optimization antes de cambiar la arquitectura.
 - [ ] **Step 6:** Pedir permiso al usuario para descargar las plantillas de exportación oficiales de Godot 4.8. Exportar a `build/Hyakki.exe` y abrirlo.

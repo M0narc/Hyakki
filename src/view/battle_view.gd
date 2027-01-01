@@ -14,7 +14,22 @@ const FIRE_FRAMES := 12
 const FIRE_LOOP := Vector2i(2, 7)
 const FIRE_FPS := 10.0
 const BOLT_ZOOM := 2.0
+const SWING_ZOOM := 2.0
+const BARRIER_COLOR := Color("8fe8ff")
+const BARRIER_RADIUS := 14.0
 const BOLT_GLOW := Color(1.0, 0.95, 0.6, 0.35)
+
+## Ring under the soldiers, so they are not mistaken for enemies.
+const RING_COLOR := Color("ffd75e")
+const HEALTH_COLOR := Color("7ee05a")
+const ARROW := "Items/WeaponCharacter/Bow/Arrow.png"
+## How each soldier's weapon is drawn. "angle" turns the picture to point
+## right.
+const WEAPONS: Dictionary[StringName, Dictionary] = {
+	&"yari": {path = "Items/WeaponCharacter/Lance/Sprite.png", angle = PI / 2.0},
+	&"yumi": {path = "Items/WeaponCharacter/Bow/Sprite.png", angle = -PI / 2.0},
+	&"samurai": {path = "Items/WeaponCharacter/Katana/SpriteInHand.png", angle = -PI / 2.0},
+}
 
 const FLASH_TIME := 0.12
 const FLASH_COLOR := Color(4.0, 4.0, 4.0)
@@ -28,7 +43,10 @@ const HERO_NUMBER_COLOR := Color("ff6b5e")
 const LIFETIMES: Dictionary[StringName, float] = {
 	&"swing": 0.2,
 	&"death": 0.35,
+	&"ally_death": 0.35,
+	&"ally_attack": 0.2,
 	&"bolt": 0.35,
+	&"block": 0.3,
 	&"hit": 0.5,
 	&"hero_hit": 0.6,
 }
@@ -37,6 +55,8 @@ var _battle: Battle
 var _effects: Array[Dictionary] = []
 ## Unit to seconds of flash left.
 var _flashes: Dictionary[Unit, float] = {}
+## Soldier to {position, facing, walking}, worked out from how they move.
+var _soldiers: Dictionary[Unit, Dictionary] = {}
 var _hero_facing := Vector2.DOWN
 var _hero_walking := false
 var _floor: Texture2D
@@ -48,7 +68,7 @@ var _fox_fire: Texture2D
 ## Prepares the pictures that are not in the pack as they are.
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_floor = _make_floor()
+	_floor = make_floor()
 	_fox_fire = _make_fox_fire()
 
 
@@ -57,6 +77,7 @@ func show_battle(battle: Battle) -> void:
 	_battle = battle
 	_effects.clear()
 	_flashes.clear()
+	_soldiers.clear()
 	_hero_facing = Vector2.DOWN
 	_hero_walking = false
 	_follow_hero()
@@ -75,9 +96,25 @@ func advance(delta: float, move: Vector2) -> void:
 		_flashes[unit] -= delta
 		if _flashes[unit] <= 0.0:
 			_flashes.erase(unit)
+	_watch_soldiers()
 	for event in _battle.events:
 		_react_to(event)
 	_follow_hero()
+
+
+## Works out where each soldier is heading.
+func _watch_soldiers() -> void:
+	var seen: Dictionary[Unit, Dictionary] = {}
+	for soldier in _battle.army.units:
+		var before: Dictionary = _soldiers.get(soldier, {position = soldier.position, facing = Vector2.DOWN})
+		var moved: Vector2 = soldier.position - before.position
+		var walking := moved.length() > 0.2
+		seen[soldier] = {
+			position = soldier.position,
+			facing = moved if walking else before.facing,
+			walking = walking,
+		}
+	_soldiers = seen
 
 
 ## Starts the effect and the flash that go with an event.
@@ -87,12 +124,15 @@ func _react_to(event: Dictionary) -> void:
 		effect.age = 0.0
 		_effects.append(effect)
 	match event.type:
-		&"hit":
+		&"hit", &"ally_hit":
 			_flashes[event.unit] = FLASH_TIME
 		&"hero_hit":
 			_flashes[_battle.hero] = FLASH_TIME
 		&"swing":
 			_hero_facing = event.direction
+		&"ally_attack":
+			if _soldiers.has(event.unit):
+				_soldiers[event.unit].facing = event.to - event.position
 
 
 ## Centers the camera on the hero and redraws.
@@ -130,6 +170,7 @@ func _draw_units(area: Rect2) -> void:
 	for enemy in _battle.enemies:
 		if area.has_point(enemy.position):
 			units.append(enemy)
+	units.append_array(_battle.army.units)
 	units.sort_custom(func(a: Unit, b: Unit) -> bool: return _feet(a) < _feet(b))
 	# Always on top, so the player never loses sight of the hero in the horde.
 	units.append(_battle.hero)
@@ -138,8 +179,29 @@ func _draw_units(area: Rect2) -> void:
 		var width := unit.radius * 2.0
 		var at := unit.position.round() + Vector2(-width / 2.0, unit.radius - 2.0)
 		draw_texture_rect(shadow, Rect2(at.round(), Vector2(width, width * 0.55).round()), false)
+	for soldier in _battle.army.units:
+		_draw_ring(soldier)
 	for unit in units:
 		_draw_unit(unit)
+	for soldier in _battle.army.units:
+		_draw_health(soldier)
+
+
+## Draws the ring on the ground that marks a soldier.
+func _draw_ring(soldier: Unit) -> void:
+	var ground := Vector2(soldier.position.x, _feet(soldier)).round()
+	draw_set_transform(ground, 0.0, Vector2(1.0, 0.5))
+	draw_arc(Vector2.ZERO, soldier.radius + 3.0, 0.0, TAU, 20, RING_COLOR, 2.0)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Draws a small health bar over a wounded soldier.
+func _draw_health(soldier: Unit) -> void:
+	if soldier.hp >= soldier.max_hp:
+		return
+	var at := soldier.position.round() + Vector2(-6.0, -13.0)
+	draw_rect(Rect2(at, Vector2(12, 2)).grow(1.0), GameUi.INK)
+	draw_rect(Rect2(at, Vector2(ceilf(12.0 * soldier.hp / soldier.max_hp), 2)), HEALTH_COLOR)
 
 
 ## Height of the ground under a unit, used to sort them.
@@ -155,6 +217,9 @@ func _draw_unit(unit: Unit) -> void:
 	var time := _battle.time + (unit.get_instance_id() % 97) * 0.13
 	if is_hero:
 		time = _battle.time if _hero_walking else 0.0
+	elif _soldiers.has(unit):
+		facing = _soldiers[unit].facing
+		time = time if _soldiers[unit].walking else 0.0
 	var frame := Sprites.frame(unit.kind, facing, time)
 	var size: Vector2 = frame.region.size
 	var feet := Vector2(unit.position.x, _feet(unit) + 2.0 + frame.margin)
@@ -163,12 +228,16 @@ func _draw_unit(unit: Unit) -> void:
 		target.size.x = -size.x
 	var color := Color.WHITE
 	if _flashes.has(unit):
-		color = HURT_COLOR if is_hero else FLASH_COLOR
+		color = HURT_COLOR if is_hero or _soldiers.has(unit) else FLASH_COLOR
 	draw_texture_rect_region(frame.texture, target, frame.region, color)
 
 
-## Draws the fox fires and the talismans in flight.
+## Draws the barrier, the fox fires and the talismans in flight.
 func _draw_powers() -> void:
+	if _battle.powers.is_barrier_up(_battle):
+		var glow := BARRIER_COLOR
+		glow.a = 0.65 + 0.2 * sin(_battle.time * 4.0)
+		draw_arc(_battle.hero.position.round(), BARRIER_RADIUS, 0.0, TAU, 28, glow, 1.5)
 	var size := Vector2(_fox_fire.get_width() / float(FIRE_FRAMES), _fox_fire.get_height())
 	var fires := _battle.powers.orbit_positions(_battle)
 	for i in fires.size():
@@ -191,7 +260,11 @@ func _draw_effects() -> void:
 			&"swing":
 				var angle: float = effect.direction.angle()
 				_draw_strip("FX/Attack/SlashCurved/SpriteSheet.png", 4, progress,
-						_battle.hero.position + effect.direction * 6.0, angle, 2.0)
+						_battle.hero.position + effect.direction * 6.0, angle, _swing_zoom())
+			&"block":
+				var ring := BARRIER_COLOR
+				ring.a = 1.0 - progress
+				draw_arc(_battle.hero.position.round(), BARRIER_RADIUS * (1.0 + progress), 0.0, TAU, 28, ring, 3.0)
 			&"bolt":
 				var glow := BOLT_GLOW
 				glow.a *= 1.0 - progress
@@ -199,11 +272,36 @@ func _draw_effects() -> void:
 				# The sheet is 28 px tall: its lower end touches the target.
 				_draw_strip("FX/Elemental/Thunder/SpriteSheet.png", 8, progress,
 						effect.position + Vector2(0.0, -14.0 * BOLT_ZOOM), 0.0, BOLT_ZOOM)
-			&"death":
+			&"ally_attack":
+				_draw_attack(effect, progress)
+			&"death", &"ally_death":
 				_draw_strip("FX/Smoke/Smoke/SpriteSheet.png", 6, progress, effect.position, 0.0, 1.0)
 	var numbers := _effects.filter(func(effect: Dictionary) -> bool: return effect.has("amount"))
 	for effect: Dictionary in numbers.slice(-MAX_NUMBERS):
 		_draw_number(effect, NUMBER_COLOR if effect.type == &"hit" else HERO_NUMBER_COLOR)
+
+
+## The sword stroke grows with its reach.
+func _swing_zoom() -> float:
+	return SWING_ZOOM * _battle.hero.reach / Characters.KATANA_REACH
+
+
+## Draws a soldier's weapon thrust at the target, and the arrow of an archer.
+func _draw_attack(effect: Dictionary, progress: float) -> void:
+	var soldier: Unit = effect.unit
+	var weapon := WEAPONS[soldier.kind]
+	var picture := Sprites.texture(weapon.path)
+	var direction := soldier.position.direction_to(effect.to)
+	var is_archer := soldier.kind == &"yumi"
+	var thrust := 8.0 if is_archer else 8.0 + 8.0 * sin(progress * PI)
+	draw_set_transform((soldier.position + direction * thrust).round(), direction.angle() + weapon.angle)
+	draw_texture(picture, -picture.get_size() / 2.0)
+	if is_archer:
+		var arrow := Sprites.texture(ARROW)
+		var at: Vector2 = effect.position.lerp(effect.to, progress)
+		draw_set_transform(at.round(), direction.angle())
+		draw_texture(arrow, -arrow.get_size() / 2.0)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Draws one frame of an effect whose frames are side by side.
@@ -239,7 +337,7 @@ func _make_fox_fire() -> Texture2D:
 
 
 ## One big picture of grass that repeats, so the floor costs a single draw.
-func _make_floor() -> Texture2D:
+static func make_floor() -> Texture2D:
 	var tileset := Sprites.texture("Backgrounds/Tilesets/TilesetFloor.png").get_image()
 	tileset.decompress()
 	tileset.convert(Image.FORMAT_RGBA8)

@@ -17,6 +17,10 @@ const DATA: Dictionary[StringName, Dictionary] = {
 			requires = {}, text = "+20 max health, heals 20"},
 	&"step": {name = "Light Step", path = &"bushi", max = 3, amount = 0.08,
 			requires = {}, text = "+8% movement speed"},
+	&"odachi": {name = "Ōdachi", path = &"bushi", max = 5, amount = 0.12,
+			requires = {}, text = "+12% katana reach"},
+	&"zanshin": {name = "Zanshin", path = &"bushi", max = 5, amount = 0.1,
+			requires = {}, text = "+1 health for every 10 kills"},
 	&"ofuda": {name = "Ofuda", path = &"onmyodo", max = 5, amount = 1.0,
 			requires = {}, text = "+1 talisman that seeks enemies"},
 	&"kitsunebi": {name = "Kitsunebi", path = &"onmyodo", max = 5, amount = 1.0,
@@ -26,4 +30,32 @@ const DATA: Dictionary[StringName, Dictionary] = {
 	&"seal": {name = "Onmyōji's Seal", path = &"onmyodo", max = 5, amount = 0.15,
 			requires = {}, needs_any = [&"ofuda", &"kitsunebi", &"raijin"],
 			text = "+15% damage for all powers"},
+	&"kujiin": {name = "Kuji-in", path = &"onmyodo", max = 5, amount = 0.08,
+			requires = {}, text = "Powers repeat 8% sooner"},
+	&"kekkai": {name = "Kekkai", path = &"onmyodo", max = 5, amount = 3.0,
+			requires = {}, text = "A barrier stops one hit. Ranks bring it back sooner"},
+	&"yari": {name = "Yari Ashigaru", path = &"army", max = 5, amount = 1.0,
+			requires = {}, text = "+1 spearman"},
+	&"yumi": {name = "Yumi Archer", path = &"army", max = 5, amount = 1.0,
+			requires = {}, text = "+1 archer"},
+	&"samurai": {name = "Samurai Retainer", path = &"army", max = 3, amount = 1.0,
+			requires = {&"yari": 3}, text = "+1 elite swordsman"},
+	&"sashimono": {name = "War Banner", path = &"army", max = 5, amount = 0.15,
+			requires = {}, needs_any = [&"yari", &"yumi"],
+			text = "+15% health and damage for soldiers"},
+	&"taiko": {name = "War Drum", path = &"army", max = 5, amount = 0.1,
+			requires = {}, needs_any = [&"yari", &"yumi"],
+			text = "Soldiers attack 10% sooner"},
+	&"jinkai": {name = "Jinkai", path = &"army", max = 5, amount = 0.8,
+			requires = {}, needs_any = [&"yari", &"yumi"],
+			text = "The fallen return 0.8 s sooner"},
 }
+
+
+## The upgrades of a single path.
+static func of_path(path: StringName) -> Dictionary[StringName, Dictionary]:
+	var found: Dictionary[StringName, Dictionary] = {}
+	for id in DATA:
+		if DATA[id].path == path:
+			found[id] = DATA[id]
+	return found

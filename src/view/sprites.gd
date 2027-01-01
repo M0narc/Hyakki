@@ -9,7 +9,17 @@ const FPS := 6.0
 const ROOT := "res://assets/ninja_adventure/"
 
 const SHEETS: Dictionary[StringName, Dictionary] = {
-	&"hero": {path = "Actor/Character/SamuraiBlue/SpriteSheet.png",
+	&"bushi": {path = "Actor/Character/SamuraiBlue/SpriteSheet.png",
+			size = Vector2i(16, 16), frames = 4, directions = true},
+	&"onmyoji": {path = "Actor/Character/SorcererOrange/SpriteSheet.png",
+			size = Vector2i(16, 16), frames = 4, directions = true},
+	&"taisho": {path = "Actor/Character/KnightGold/SpriteSheet.png",
+			size = Vector2i(16, 16), frames = 4, directions = true},
+	&"yari": {path = "Actor/Character/SamuraiRed/redsamurai.png",
+			size = Vector2i(16, 16), frames = 4, directions = true},
+	&"yumi": {path = "Actor/Character/Hunter/SpriteSheet.png",
+			size = Vector2i(16, 16), frames = 4, directions = true},
+	&"samurai": {path = "Actor/Character/Samurai/SpriteSheet.png",
 			size = Vector2i(16, 16), frames = 4, directions = true},
 	&"chochin": {path = "Actor/Monster/LanternRed/SpriteSheet.png",
 			size = Vector2i(16, 16), frames = 4, directions = true},

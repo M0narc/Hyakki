@@ -1,10 +1,10 @@
 class_name Spells
 extends RefCounted
 ## Numbers of the Onmyodo powers. Ranks add talismans, fires or bolts, and
-## never change these.
+## never change these, save for the waits, which Kuji-in and Kekkai shorten.
 
-const OFUDA_DAMAGE := 8.0
-const OFUDA_COOLDOWN := 2.0
+const OFUDA_DAMAGE := 10.0
+const OFUDA_COOLDOWN := 1.0
 const OFUDA_SPEED := 180.0
 ## How far a talisman looks for a target.
 const OFUDA_RANGE := 200.0
@@ -22,3 +22,6 @@ const RAIJIN_COOLDOWN := 3.0
 const RAIJIN_RANGE := 160.0
 ## Size of the area that each bolt hurts.
 const RAIJIN_RADIUS := 24.0
+
+## Seconds until a broken barrier is back, at the first rank.
+const KEKKAI_COOLDOWN := 20.0

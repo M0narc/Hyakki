@@ -1,6 +1,6 @@
 class_name Hud
 extends Control
-## Level, experience, health, clock and kills.
+## Level, experience, health, clock, kills and the order of the army.
 
 const BAR := Vector2(120, 7)
 
@@ -26,6 +26,12 @@ func _draw() -> void:
 	_text(Vector2(172, 28), "%d/%d" % [ceili(maxf(_battle.hero.hp, 0.0)), roundi(_battle.hero.max_hp)])
 	_text(Vector2(0, 24), GameUi.clock(_battle.time), GameUi.LARGE, HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	_text(Vector2(0, 15), tr("Kills %d") % _battle.kills, GameUi.SMALL, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 8.0)
+
+	var army := _battle.army
+	if not (army.units.is_empty() and army.fallen.is_empty()):
+		var order := tr("CHARGE") if army.order == Army.Order.CHARGE else tr("ESCORT")
+		_text(Vector2(0, size.y - 8.0), tr("Order: %s [Space]") % order, GameUi.SMALL,
+				HORIZONTAL_ALIGNMENT_RIGHT, size.x - 8.0)
 
 
 ## Draws a bar filled from 0 to 1.

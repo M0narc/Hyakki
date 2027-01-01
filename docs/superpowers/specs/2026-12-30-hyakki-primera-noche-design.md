@@ -2,6 +2,8 @@
 
 Estado: **aprobado** el 2026-12-30. El nombre viene del *Hyakki Yagyō*, el desfile nocturno de los cien demonios.
 
+> **Desde el 2027-01-01** se elige un personaje y cada uno usa solo su camino. Los cambios de reglas, cartas y números de soldados están en el [diseño de personajes](2027-01-01-personajes-design.md), que manda donde se contradigan.
+
 ## Intención
 
 Un survivors en el Sengoku jidai: un samurái aguanta una noche entera contra hordas de obake. Toma como base Halls of Torment y suma de Blood of Rome la posibilidad de reunir un ejército. Lo que más enganchó del género fue que sea un survivors, así que eso manda cuando haya conflicto.

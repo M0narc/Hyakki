@@ -3,11 +3,11 @@ extends TestCase
 const STEP := 0.05
 
 
-## A quiet night with a harmless katana and one power at the given rank.
+## A quiet night for a mage with only one power, at the given rank.
 func _battle(power: StringName, rank: int) -> Battle:
-	var battle := Battle.new(1)
+	var battle := Battle.new(1, &"onmyoji")
+	battle.progression.ranks.clear()
 	battle.spawning = false
-	battle.hero.damage = 0.0
 	battle.hero.max_hp = 100000.0
 	battle.hero.hp = 100000.0
 	battle.progression.ranks[power] = rank
@@ -36,12 +36,12 @@ func test_nothing_at_rank_zero() -> void:
 	near(oni.hp, 160.0)
 
 
-## Each rank throws one more talisman, for 8 damage each.
+## Each rank throws one more talisman, for 10 damage each.
 func test_ofuda_count_and_damage() -> void:
 	var battle := _battle(&"ofuda", 2)
 	var oni := _add(battle, &"oni", Vector2(60, 0))
-	_run(battle, 1.5)
-	near(oni.hp, 144.0)
+	_run(battle, 0.9)
+	near(oni.hp, 140.0)
 
 
 ## Talismans thrown together go for different enemies when they can.
@@ -49,9 +49,9 @@ func test_ofuda_spreads() -> void:
 	var battle := _battle(&"ofuda", 2)
 	var a := _add(battle, &"oni", Vector2(60, 0))
 	var b := _add(battle, &"oni", Vector2(-80, 0))
-	_run(battle, 1.5)
-	near(a.hp, 152.0, "nearest")
-	near(b.hp, 152.0, "second nearest")
+	_run(battle, 0.9)
+	near(a.hp, 150.0, "nearest")
+	near(b.hp, 150.0, "second nearest")
 
 
 ## A talisman whose target dies looks for another one, or vanishes.
@@ -62,8 +62,8 @@ func test_ofuda_retargets() -> void:
 	battle.tick(STEP, Vector2.ZERO)
 	eq(battle.powers.projectiles.size(), 1, "talismans in flight")
 	battle.damage_enemy(first, 99.0)
-	_run(battle, 1.5)
-	near(second.hp, 152.0, "second target")
+	_run(battle, 0.9)
+	near(second.hp, 150.0, "second target")
 
 	battle = _battle(&"ofuda", 1)
 	var only := _add(battle, &"chochin", Vector2(100, 0))
@@ -114,8 +114,8 @@ func test_seal_scales() -> void:
 	var battle := _battle(&"ofuda", 1)
 	battle.progression.ranks[&"seal"] = 2
 	var oni := _add(battle, &"oni", Vector2(60, 0))
-	_run(battle, 1.5)
-	near(oni.hp, 149.6)
+	_run(battle, 0.9)
+	near(oni.hp, 147.0)
 
 
 ## With nobody in range powers wait, ready to strike at once.
@@ -151,3 +151,69 @@ func test_seal_needs_a_power() -> void:
 			times += progression.offer(rng, Upgrades.DATA).count(&"seal")
 		var expected := power in [&"ofuda", &"kitsunebi", &"raijin"]
 		eq(times > 0, expected, "offered with '%s'" % power)
+
+
+## How many events of a type happen in that many seconds.
+func _count(battle: Battle, type: StringName, seconds: float) -> int:
+	var total := 0
+	for i in roundi(seconds / STEP):
+		battle.tick(STEP, Vector2.ZERO)
+		total += battle.events.filter(func(event: Dictionary) -> bool:
+			return event.type == type).size()
+	return total
+
+
+## With five ranks of Kuji-in lightning falls every 1.8 s instead of 3.
+func test_kujiin_repeats_powers_sooner() -> void:
+	for rank: int in [0, 5]:
+		var battle := _battle(&"raijin", 1)
+		battle.progression.ranks[&"kujiin"] = rank
+		_add(battle, &"oni", Vector2(100, 0)).hp = 10000.0
+		eq(_count(battle, &"bolt", 8.0), 5 if rank == 5 else 3, "bolts at rank %d" % rank)
+
+
+## Kuji-in also shortens the wait of talismans and fox fires.
+func test_kujiin_reaches_every_power() -> void:
+	for power: StringName in [&"ofuda", &"kitsunebi"]:
+		var hits: Array[int] = []
+		for rank: int in [0, 5]:
+			var battle := _battle(power, 5)
+			battle.progression.ranks[&"kujiin"] = rank
+			_add(battle, &"oni", Vector2(40, 0)).hp = 10000.0
+			hits.append(_count(battle, &"hit", 10.0))
+		ok(hits[1] > hits[0], "%s hits: %s" % [power, hits])
+
+
+## The barrier stops one hit and is back after 20 s.
+func test_kekkai_blocks_one_hit() -> void:
+	var battle := _battle(&"kekkai", 1)
+	battle.hero.hp = 1000.0
+	_add(battle, &"oni", Vector2.ZERO)
+	battle.tick(STEP, Vector2.ZERO)
+	near(battle.hero.hp, 1000.0, "first hit")
+	ok(not battle.powers.is_barrier_up(battle), "barrier still up")
+	_run(battle, 0.8)
+	near(battle.hero.hp, 982.0, "second hit")
+	battle.enemies.clear()
+	_run(battle, 19.0)
+	ok(not battle.powers.is_barrier_up(battle), "barrier back before 20 s")
+	_run(battle, 0.3)
+	ok(battle.powers.is_barrier_up(battle), "barrier not back at 20 s")
+
+
+## Each extra rank brings the barrier back 3 s sooner.
+func test_kekkai_returns_sooner_with_ranks() -> void:
+	var battle := _battle(&"kekkai", 5)
+	_add(battle, &"oni", Vector2.ZERO)
+	battle.tick(STEP, Vector2.ZERO)
+	battle.enemies.clear()
+	_run(battle, 7.9)
+	ok(not battle.powers.is_barrier_up(battle), "barrier back before 8 s")
+	_run(battle, 0.2)
+	ok(battle.powers.is_barrier_up(battle), "barrier not back at 8 s")
+
+
+## Without the card there is no barrier.
+func test_no_barrier_at_rank_zero() -> void:
+	var battle := _battle(&"kekkai", 0)
+	ok(not battle.powers.is_barrier_up(battle))

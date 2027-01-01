@@ -4,10 +4,6 @@ extends RefCounted
 
 const FIRST_LEVEL_XP := 5
 const XP_GROWTH := 8
-## Each rank in a path makes the rest of it likelier, up to a limit, so a
-## build can specialize without being locked in.
-const PATH_WEIGHT := 0.5
-const PATH_WEIGHT_RANKS := 3
 
 var level := 1
 var xp := 0
@@ -25,15 +21,6 @@ func rank(id: StringName) -> int:
 	return ranks.get(id, 0)
 
 
-## Combined ranks of every upgrade in a path.
-func path_ranks(path: StringName, catalog: Dictionary = Upgrades.DATA) -> int:
-	var total := 0
-	for id: StringName in ranks:
-		if catalog.has(id) and catalog[id].path == path:
-			total += ranks[id]
-	return total
-
-
 ## Spends the experience for one level. Returns false if there is not enough.
 func try_level_up() -> bool:
 	var needed := xp_needed(level)
@@ -44,21 +31,15 @@ func try_level_up() -> bool:
 	return true
 
 
-## Draws distinct upgrades, fewer if the catalog runs out.
+## Draws distinct upgrades from a catalog, all as likely. Fewer if it runs out.
 func offer(rng: RandomNumberGenerator, catalog: Dictionary) -> Array[StringName]:
 	var pool: Array[StringName] = []
-	var weights: Array[float] = []
 	for id: StringName in catalog:
 		if _is_available(id, catalog):
-			var focus := mini(path_ranks(catalog[id].path, catalog), PATH_WEIGHT_RANKS)
 			pool.append(id)
-			weights.append(1.0 + PATH_WEIGHT * focus)
 	var drawn: Array[StringName] = []
 	while drawn.size() < Upgrades.OFFER_SIZE and not pool.is_empty():
-		var i := rng.rand_weighted(PackedFloat32Array(weights))
-		drawn.append(pool[i])
-		pool.remove_at(i)
-		weights.remove_at(i)
+		drawn.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
 	return drawn
 
 
