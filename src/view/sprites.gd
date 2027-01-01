@@ -11,6 +11,12 @@ const ROOT := "res://assets/ninja_adventure/"
 const SHEETS: Dictionary[StringName, Dictionary] = {
 	&"hero": {path = "Actor/Character/SamuraiBlue/SpriteSheet.png",
 			size = Vector2i(16, 16), frames = 4, directions = true},
+	&"yari": {path = "Actor/Character/SamuraiRed/redsamurai.png",
+			size = Vector2i(16, 16), frames = 4, directions = true},
+	&"yumi": {path = "Actor/Character/Hunter/SpriteSheet.png",
+			size = Vector2i(16, 16), frames = 4, directions = true},
+	&"samurai": {path = "Actor/Character/Samurai/SpriteSheet.png",
+			size = Vector2i(16, 16), frames = 4, directions = true},
 	&"chochin": {path = "Actor/Monster/LanternRed/SpriteSheet.png",
 			size = Vector2i(16, 16), frames = 4, directions = true},
 	&"kappa": {path = "Actor/Monster/KappaGreen/SpriteSheet.png",

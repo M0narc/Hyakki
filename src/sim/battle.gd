@@ -19,6 +19,7 @@ var spawner := Spawner.new()
 var hero := Hero.make()
 var progression := Progression.new()
 var powers := Powers.new()
+var army := Army.new()
 ## Upgrades to choose from. The night waits while there are any.
 var pending: Array[StringName] = []
 var enemies: Array[Unit] = []
@@ -55,8 +56,10 @@ func tick(delta: float, move: Vector2) -> void:
 	_rebuild_grid()
 	_swing_katana(delta)
 	powers.tick(self, delta)
-	_touch_hero(delta)
+	army.tick(self, delta)
+	_touch(delta)
 	_remove_dead()
+	army.bury_fallen(self)
 	_collect_souls()
 	if not hero.is_alive():
 		outcome = Outcome.LOST
@@ -72,6 +75,20 @@ func choose(id: StringName) -> void:
 	progression.ranks[id] = progression.rank(id) + 1
 	_apply_upgrade(id)
 	_level_up()
+
+
+## Switches the army between staying close and going after enemies.
+func toggle_order() -> void:
+	army.order = Army.Order.ESCORT if army.order == Army.Order.CHARGE else Army.Order.CHARGE
+
+
+## Living enemies at that distance or closer.
+func alive_within(position: Vector2, radius: float) -> Array[Unit]:
+	var alive: Array[Unit] = []
+	for enemy: Unit in grid.query(position, radius):
+		if enemy.is_alive():
+			alive.append(enemy)
+	return alive
 
 
 ## Returns null when nobody is within [param radius].
@@ -126,7 +143,7 @@ func _heal_hero(amount: float) -> void:
 	hero.hp = minf(hero.hp + amount, hero.max_hp)
 
 
-## Updates the hero's numbers for the current rank of an upgrade.
+## Puts a rank that was just taken into effect. Powers read theirs directly.
 func _apply_upgrade(id: StringName) -> void:
 	var base := Hero.make()
 	var amount: float = Upgrades.DATA[id].amount
@@ -141,6 +158,10 @@ func _apply_upgrade(id: StringName) -> void:
 		&"hara":
 			hero.max_hp += amount
 			_heal_hero(amount)
+		&"yari", &"yumi", &"samurai":
+			army.recruit(id, self)
+		&"sashimono":
+			army.raise_banner(self)
 
 
 ## Puts every enemy in the grid at its current position.
@@ -150,14 +171,27 @@ func _rebuild_grid() -> void:
 		grid.insert(enemy, enemy.position)
 
 
-## Moves enemies towards the hero, keeping them from piling up.
+## Moves enemies towards whoever they are after, keeping them from piling up.
 func _move_enemies(delta: float) -> void:
 	for enemy in enemies:
-		var to_hero := hero.position - enemy.position
-		var gap := maxf(to_hero.length() - enemy.radius - hero.radius, 0.0)
-		var advance := to_hero.normalized() * minf(enemy.speed * delta, gap)
+		var prey := _prey_of(enemy)
+		var to_prey := prey.position - enemy.position
+		var gap := maxf(to_prey.length() - enemy.radius - prey.radius, 0.0)
+		var advance := to_prey.normalized() * minf(enemy.speed * delta, gap)
 		var push := _separation(enemy).limit_length(SEPARATION_SPEED * delta)
 		enemy.position += advance + push
+
+
+## Whoever is closest: the hero, or a soldier near enough to be noticed.
+func _prey_of(enemy: Unit) -> Unit:
+	var prey := hero
+	var best := enemy.position.distance_squared_to(hero.position)
+	for soldier in army.units:
+		var distance := enemy.position.distance_squared_to(soldier.position)
+		if distance < best and distance <= Allies.NOTICE_DISTANCE ** 2 and soldier.is_alive():
+			best = distance
+			prey = soldier
+	return prey
 
 
 ## How far to step to stop overlapping others. Small units give way to big ones.
@@ -179,7 +213,7 @@ func _separation(enemy: Unit) -> Vector2:
 
 ## Strikes everyone in an arc towards the nearest enemy in reach.
 func _swing_katana(delta: float) -> void:
-	if not _is_ready(hero, delta):
+	if not is_ready(hero, delta):
 		return
 	var target := nearest_enemy(hero.position, hero.reach)
 	if target == null:
@@ -193,18 +227,20 @@ func _swing_katana(delta: float) -> void:
 			damage_enemy(enemy, hero.damage)
 
 
-## Hurts the hero with every enemy that touches them.
-func _touch_hero(delta: float) -> void:
+## Makes every enemy hurt the hero or soldier it touches.
+func _touch(delta: float) -> void:
 	for enemy in enemies:
-		var ready := _is_ready(enemy, delta)
+		var ready := is_ready(enemy, delta)
 		if not ready or not enemy.is_alive():
 			continue
-		var touch := enemy.radius + hero.radius + TOUCH_MARGIN
-		if enemy.position.distance_to(hero.position) > touch:
+		var prey := _prey_of(enemy)
+		var touch := enemy.radius + prey.radius + TOUCH_MARGIN
+		if enemy.position.distance_to(prey.position) > touch:
 			continue
 		enemy.cd_left = enemy.cooldown
-		hero.hurt(enemy.damage)
-		events.append({type = &"hero_hit", position = hero.position, amount = enemy.damage})
+		prey.hurt(enemy.damage)
+		var type := &"hero_hit" if prey == hero else &"ally_hit"
+		events.append({type = type, position = prey.position, amount = enemy.damage, unit = prey})
 
 
 ## Takes dead enemies out of the night.
@@ -215,6 +251,6 @@ func _remove_dead() -> void:
 
 
 ## Counts down to the next attack and tells whether it can happen now.
-func _is_ready(unit: Unit, delta: float) -> bool:
+static func is_ready(unit: Unit, delta: float) -> bool:
 	unit.cd_left = maxf(unit.cd_left - delta, 0.0)
 	return unit.cd_left <= READY

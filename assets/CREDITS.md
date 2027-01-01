@@ -10,7 +10,10 @@ Files used, unmodified and with the paths they have in the pack:
 
 - `ninja_adventure/Actor/Boss/DemonCyclop/Walk.png`
 - `ninja_adventure/Actor/Boss/GiantRedSamurai/Walk.png`
+- `ninja_adventure/Actor/Character/Hunter/SpriteSheet.png`
+- `ninja_adventure/Actor/Character/Samurai/SpriteSheet.png`
 - `ninja_adventure/Actor/Character/SamuraiBlue/SpriteSheet.png`
+- `ninja_adventure/Actor/Character/SamuraiRed/redsamurai.png`
 - `ninja_adventure/Actor/Character/Shadow.png`
 - `ninja_adventure/Actor/Monster/KappaGreen/SpriteSheet.png`
 - `ninja_adventure/Actor/Monster/LanternRed/SpriteSheet.png`
@@ -22,4 +25,8 @@ Files used, unmodified and with the paths they have in the pack:
 - `ninja_adventure/FX/Smoke/Smoke/SpriteSheet.png`
 - `ninja_adventure/Items/Object/Paper.png`
 - `ninja_adventure/Items/Resource/GemPurple.png`
+- `ninja_adventure/Items/WeaponCharacter/Bow/Arrow.png`
+- `ninja_adventure/Items/WeaponCharacter/Bow/Sprite.png`
+- `ninja_adventure/Items/WeaponCharacter/Katana/SpriteInHand.png`
+- `ninja_adventure/Items/WeaponCharacter/Lance/Sprite.png`
 - `ninja_adventure/Ui/Font/NormalFont.ttf`

@@ -8,6 +8,7 @@ const MEDIA: Array[String] = ["png", "wav", "ogg", "ttf"]
 func test_every_unit_has_a_frame() -> void:
 	var kinds: Array[StringName] = [&"hero"]
 	kinds.append_array(Enemies.DATA.keys())
+	kinds.append_array(Allies.DATA.keys())
 	for kind in kinds:
 		for facing: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			for time: float in [0.0, 0.4, 100.0]:

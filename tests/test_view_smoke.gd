@@ -84,3 +84,17 @@ func test_death_shows_end_and_restart_begins_again() -> void:
 	eq(game.battle.outcome, Battle.Outcome.RUNNING, "outcome")
 	near(game.battle.hero.hp, 100.0, "hp")
 	game.free()
+
+
+## The order key switches the army between escorting and charging.
+func test_order_key_switches() -> void:
+	var game := _game()
+	var key := InputEventAction.new()
+	key.action = "toggle_order"
+	key.pressed = true
+	game._unhandled_input(key)
+	eq(game.battle.army.order, Army.Order.CHARGE, "order")
+	game.set_paused(true)
+	game._unhandled_input(key)
+	eq(game.battle.army.order, Army.Order.CHARGE, "order while paused")
+	game.free()

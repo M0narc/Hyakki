@@ -26,4 +26,13 @@ const DATA: Dictionary[StringName, Dictionary] = {
 	&"seal": {name = "Onmyōji's Seal", path = &"onmyodo", max = 5, amount = 0.15,
 			requires = {}, needs_any = [&"ofuda", &"kitsunebi", &"raijin"],
 			text = "+15% damage for all powers"},
+	&"yari": {name = "Yari Ashigaru", path = &"army", max = 5, amount = 1.0,
+			requires = {}, text = "+1 spearman"},
+	&"yumi": {name = "Yumi Archer", path = &"army", max = 5, amount = 1.0,
+			requires = {}, text = "+1 archer"},
+	&"samurai": {name = "Samurai Retainer", path = &"army", max = 3, amount = 1.0,
+			requires = {&"yari": 3}, text = "+1 elite swordsman"},
+	&"sashimono": {name = "War Banner", path = &"army", max = 5, amount = 0.15,
+			requires = {}, needs_any = [&"yari", &"yumi"],
+			text = "+15% health and damage for soldiers"},
 }

@@ -48,10 +48,14 @@ func _physics_process(delta: float) -> void:
 	_open_menus()
 
 
-## Pauses and resumes with the keyboard.
+## Pauses, resumes and gives orders with the keyboard.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and _is_playing():
+	if not _is_playing():
+		return
+	if event.is_action_pressed("pause"):
 		set_paused(not _paused)
+	elif event.is_action_pressed("toggle_order") and not _paused:
+		battle.toggle_order()
 
 
 ## Pauses when the player switches to another window.

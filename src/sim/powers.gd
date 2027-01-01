@@ -55,7 +55,7 @@ func _throw_ofuda(battle: Battle, delta: float) -> void:
 	if count == 0 or _ofuda_wait > Battle.READY:
 		return
 	var from := battle.hero.position
-	var targets := _alive_within(battle, from, Spells.OFUDA_RANGE)
+	var targets := battle.alive_within(from, Spells.OFUDA_RANGE)
 	if targets.is_empty():
 		return
 	targets.sort_custom(func(a: Unit, b: Unit) -> bool:
@@ -79,7 +79,7 @@ func _burn(battle: Battle) -> void:
 			if battle.time >= burnt[enemy] - Battle.READY:
 				burnt.erase(enemy)
 		var reach := Spells.KITSUNEBI_RADIUS + Battle.LARGEST_RADIUS
-		for enemy in _alive_within(battle, fires[i], reach):
+		for enemy in battle.alive_within(fires[i], reach):
 			var touch := Spells.KITSUNEBI_RADIUS + enemy.radius
 			if burnt.has(enemy) or fires[i].distance_to(enemy.position) > touch:
 				continue
@@ -93,7 +93,7 @@ func _strike_raijin(battle: Battle, delta: float) -> void:
 	var count := battle.progression.rank(&"raijin")
 	if count == 0 or _raijin_wait > Battle.READY:
 		return
-	var targets := _alive_within(battle, battle.hero.position, Spells.RAIJIN_RANGE)
+	var targets := battle.alive_within(battle.hero.position, Spells.RAIJIN_RANGE)
 	if targets.is_empty():
 		return
 	_raijin_wait = Spells.RAIJIN_COOLDOWN
@@ -103,17 +103,8 @@ func _strike_raijin(battle: Battle, delta: float) -> void:
 			left = targets.duplicate()
 		var target: Unit = left.pop_at(battle.rng.randi_range(0, left.size() - 1))
 		battle.events.append({type = &"bolt", position = target.position})
-		for enemy in _alive_within(battle, target.position, Spells.RAIJIN_RADIUS):
+		for enemy in battle.alive_within(target.position, Spells.RAIJIN_RADIUS):
 			battle.damage_enemy(enemy, _scaled(battle, Spells.RAIJIN_DAMAGE))
-
-
-## Living enemies at that distance or closer.
-func _alive_within(battle: Battle, position: Vector2, radius: float) -> Array[Unit]:
-	var alive: Array[Unit] = []
-	for enemy: Unit in battle.grid.query(position, radius):
-		if enemy.is_alive():
-			alive.append(enemy)
-	return alive
 
 
 ## Damage of a power with the bonus of the seal.
