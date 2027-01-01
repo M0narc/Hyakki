@@ -3,9 +3,11 @@ extends TestCase
 const STEP := 0.05
 
 
-## A quiet night with a harmless katana, so only the soldiers fight.
+## A quiet night for a commander with no soldiers yet and a harmless katana.
 func _battle() -> Battle:
-	var battle := Battle.new(1)
+	var battle := Battle.new(1, &"taisho")
+	battle.army.units.clear()
+	battle.progression.ranks.clear()
 	battle.spawning = false
 	battle.hero.damage = 0.0
 	return battle
@@ -49,15 +51,15 @@ func test_choose_yari_recruits() -> void:
 	_take(battle, &"yari")
 	eq(battle.army.units.size(), 1, "soldiers")
 	eq(battle.army.units[0].kind, &"yari", "kind")
-	near(battle.army.units[0].hp, 40.0, "hp")
+	near(battle.army.units[0].hp, 60.0, "hp")
 
 
 ## Every soldier has the numbers in the design document.
 func test_soldiers_match_the_design() -> void:
 	var want := {
-		&"yari": [40.0, 8.0, 0.9, 22.0],
-		&"yumi": [25.0, 7.0, 1.4, 110.0],
-		&"samurai": [90.0, 18.0, 1.0, 24.0],
+		&"yari": [60.0, 12.0, 0.9, 22.0],
+		&"yumi": [35.0, 11.0, 1.4, 110.0],
+		&"samurai": [130.0, 26.0, 1.0, 24.0],
 	}
 	eq(Allies.DATA.keys(), want.keys(), "kinds")
 	for kind: StringName in want:
@@ -118,11 +120,11 @@ func test_soldier_waits_cooldown() -> void:
 	battle.army.units[0].position = Vector2(20, 0)
 	var oni := _add(battle, &"oni", Vector2(41, 0))
 	battle.tick(STEP, Vector2.ZERO)
-	near(oni.hp, 152.0, "first thrust")
+	near(oni.hp, 148.0, "first thrust")
 	_run(battle, 0.8)
-	near(oni.hp, 152.0, "at 0.85 s")
+	near(oni.hp, 148.0, "at 0.85 s")
 	_run(battle, 0.1)
-	near(oni.hp, 144.0, "at 0.95 s")
+	near(oni.hp, 136.0, "at 0.95 s")
 
 
 ## Enemies hurt the soldiers they touch.
@@ -134,8 +136,8 @@ func test_enemy_hurts_soldier() -> void:
 	soldier.speed = 0.0
 	_add(battle, &"oni", Vector2(70, 0))
 	battle.tick(STEP, Vector2.ZERO)
-	near(soldier.hp, 22.0, "soldier")
-	near(battle.hero.hp, 100.0, "hero")
+	near(soldier.hp, 42.0, "soldier")
+	near(battle.hero.hp, 90.0, "hero")
 
 
 ## Enemies turn to a soldier that is closer than the hero.
@@ -151,19 +153,19 @@ func test_enemy_goes_for_nearest() -> void:
 	ok(kappa.position.y > 0.0, "went for the hero")
 
 
-## A fallen soldier comes back after 12 s with full health.
-func test_fallen_returns_after_12s() -> void:
+## A fallen soldier comes back after 7 s with full health.
+func test_fallen_returns_after_7s() -> void:
 	var battle := _battle()
 	_take(battle, &"yari")
 	battle.army.units[0].hurt(99.0)
 	battle.tick(STEP, Vector2.ZERO)
 	eq(battle.army.units.size(), 0, "right after falling")
 	eq(battle.army.fallen.size(), 1, "waiting to return")
-	_run(battle, 11.9)
-	eq(battle.army.units.size(), 0, "at 11.9 s")
+	_run(battle, 6.9)
+	eq(battle.army.units.size(), 0, "at 6.9 s")
 	_run(battle, 0.2)
-	eq(battle.army.units.size(), 1, "at 12.1 s")
-	near(battle.army.units[0].hp, 40.0, "hp")
+	eq(battle.army.units.size(), 1, "at 7.1 s")
+	near(battle.army.units[0].hp, 60.0, "hp")
 	eq(battle.army.fallen.size(), 0, "nobody waiting")
 
 
@@ -174,9 +176,9 @@ func test_sashimono_scales_existing() -> void:
 	_take(battle, &"sashimono")
 	_take(battle, &"yari")
 	for soldier in battle.army.units:
-		near(soldier.max_hp, 46.0, "max hp")
-		near(soldier.hp, 46.0, "hp")
-		near(soldier.damage, 9.2, "damage")
+		near(soldier.max_hp, 69.0, "max hp")
+		near(soldier.hp, 69.0, "hp")
+		near(soldier.damage, 13.8, "damage")
 
 
 ## An archer without enemies waits with the bow ready.
@@ -186,7 +188,7 @@ func test_archer_without_target() -> void:
 	_run(battle, 5.0)
 	var oni := _add(battle, &"oni", Vector2(65, 0))
 	battle.tick(STEP, Vector2.ZERO)
-	near(oni.hp, 153.0)
+	near(oni.hp, 149.0)
 
 
 ## Soldiers that chase the same enemy do not stand on the same spot.
@@ -202,12 +204,33 @@ func test_soldiers_do_not_stack() -> void:
 			ok(a == b or a.position.distance_to(b.position) > 6.0, "two soldiers overlap")
 
 
-## The first level-up always brings one upgrade of each path.
-func test_first_offer_has_three_paths() -> void:
-	for night_seed in 50:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = night_seed
-		var paths := {}
-		for id in Progression.new().offer(rng, Upgrades.DATA):
-			paths[Upgrades.DATA[id].path] = true
-		eq(paths.size(), 3, "paths with seed %d" % night_seed)
+## The drum and the conch are only offered to someone with soldiers.
+func test_drum_and_conch_need_a_soldier() -> void:
+	for id: StringName in [&"taiko", &"jinkai"]:
+		eq(_times_offered(id, {}), 0, "%s without soldiers" % id)
+		ok(_times_offered(id, {&"yari": 1}) > 0, "%s never offered" % id)
+
+
+## The drum makes soldiers attack sooner, those already there and the new ones.
+func test_taiko_speeds_up_soldiers() -> void:
+	var battle := _battle()
+	_take(battle, &"yari")
+	_take(battle, &"taiko")
+	_take(battle, &"taiko")
+	_take(battle, &"yari")
+	for soldier in battle.army.units:
+		near(soldier.cooldown, 0.72, "cooldown")
+
+
+## With two ranks of the conch the fallen come back after 5.4 s.
+func test_jinkai_brings_back_sooner() -> void:
+	var battle := _battle()
+	_take(battle, &"yari")
+	_take(battle, &"jinkai")
+	_take(battle, &"jinkai")
+	battle.army.units[0].hurt(99.0)
+	battle.tick(STEP, Vector2.ZERO)
+	_run(battle, 5.3)
+	eq(battle.army.units.size(), 0, "at 5.3 s")
+	_run(battle, 0.2)
+	eq(battle.army.units.size(), 1, "at 5.5 s")

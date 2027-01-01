@@ -15,7 +15,7 @@ var order := Order.ESCORT
 func recruit(kind: StringName, battle: Battle) -> void:
 	var direction := Vector2.from_angle(battle.rng.randf() * TAU)
 	var position := battle.hero.position + direction * Allies.POST_DISTANCE
-	units.append(Allies.make(kind, position, battle.progression.rank(&"sashimono")))
+	units.append(_make(kind, position, battle))
 
 
 ## Brings back the fallen, then moves the soldiers and makes them attack.
@@ -42,20 +42,29 @@ func tick(battle: Battle, delta: float) -> void:
 
 ## Takes the dead out of the army and starts their wait.
 func bury_fallen(battle: Battle) -> void:
+	var wait: float = Allies.RETURN_TIME - Upgrades.DATA[&"jinkai"].amount * battle.progression.rank(&"jinkai")
 	for soldier in units:
 		if not soldier.is_alive():
-			fallen.append({kind = soldier.kind, left = Allies.RETURN_TIME})
+			fallen.append({kind = soldier.kind, left = wait})
 			battle.events.append({type = &"ally_death", position = soldier.position})
 	units = units.filter(func(soldier: Unit) -> bool: return soldier.is_alive())
 
 
-## Gives the soldiers already here what one more rank of the banner adds.
-func raise_banner(battle: Battle) -> void:
+## Gives the soldiers already here what the last rank of the banner or the
+## drum adds.
+func improve(battle: Battle) -> void:
 	for soldier in units:
-		var better := Allies.make(soldier.kind, soldier.position, battle.progression.rank(&"sashimono"))
+		var better := _make(soldier.kind, soldier.position, battle)
 		soldier.hp += better.max_hp - soldier.max_hp
 		soldier.max_hp = better.max_hp
 		soldier.damage = better.damage
+		soldier.cooldown = better.cooldown
+
+
+## Creates a soldier with the improvements the army has now.
+func _make(kind: StringName, position: Vector2, battle: Battle) -> Unit:
+	var ranks := battle.progression
+	return Allies.make(kind, position, ranks.rank(&"sashimono"), ranks.rank(&"taiko"))
 
 
 ## How far from the hero the current order lets the soldiers fight.

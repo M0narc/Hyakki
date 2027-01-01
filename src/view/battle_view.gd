@@ -14,6 +14,9 @@ const FIRE_FRAMES := 12
 const FIRE_LOOP := Vector2i(2, 7)
 const FIRE_FPS := 10.0
 const BOLT_ZOOM := 2.0
+const SWING_ZOOM := 2.0
+const BARRIER_COLOR := Color("8fe8ff")
+const BARRIER_RADIUS := 14.0
 const BOLT_GLOW := Color(1.0, 0.95, 0.6, 0.35)
 
 ## Ring under the soldiers, so they are not mistaken for enemies.
@@ -43,6 +46,7 @@ const LIFETIMES: Dictionary[StringName, float] = {
 	&"ally_death": 0.35,
 	&"ally_attack": 0.2,
 	&"bolt": 0.35,
+	&"block": 0.3,
 	&"hit": 0.5,
 	&"hero_hit": 0.6,
 }
@@ -64,7 +68,7 @@ var _fox_fire: Texture2D
 ## Prepares the pictures that are not in the pack as they are.
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_floor = _make_floor()
+	_floor = make_floor()
 	_fox_fire = _make_fox_fire()
 
 
@@ -228,8 +232,12 @@ func _draw_unit(unit: Unit) -> void:
 	draw_texture_rect_region(frame.texture, target, frame.region, color)
 
 
-## Draws the fox fires and the talismans in flight.
+## Draws the barrier, the fox fires and the talismans in flight.
 func _draw_powers() -> void:
+	if _battle.powers.is_barrier_up(_battle):
+		var glow := BARRIER_COLOR
+		glow.a = 0.65 + 0.2 * sin(_battle.time * 4.0)
+		draw_arc(_battle.hero.position.round(), BARRIER_RADIUS, 0.0, TAU, 28, glow, 1.5)
 	var size := Vector2(_fox_fire.get_width() / float(FIRE_FRAMES), _fox_fire.get_height())
 	var fires := _battle.powers.orbit_positions(_battle)
 	for i in fires.size():
@@ -252,7 +260,11 @@ func _draw_effects() -> void:
 			&"swing":
 				var angle: float = effect.direction.angle()
 				_draw_strip("FX/Attack/SlashCurved/SpriteSheet.png", 4, progress,
-						_battle.hero.position + effect.direction * 6.0, angle, 2.0)
+						_battle.hero.position + effect.direction * 6.0, angle, _swing_zoom())
+			&"block":
+				var ring := BARRIER_COLOR
+				ring.a = 1.0 - progress
+				draw_arc(_battle.hero.position.round(), BARRIER_RADIUS * (1.0 + progress), 0.0, TAU, 28, ring, 3.0)
 			&"bolt":
 				var glow := BOLT_GLOW
 				glow.a *= 1.0 - progress
@@ -267,6 +279,11 @@ func _draw_effects() -> void:
 	var numbers := _effects.filter(func(effect: Dictionary) -> bool: return effect.has("amount"))
 	for effect: Dictionary in numbers.slice(-MAX_NUMBERS):
 		_draw_number(effect, NUMBER_COLOR if effect.type == &"hit" else HERO_NUMBER_COLOR)
+
+
+## The sword stroke grows with its reach.
+func _swing_zoom() -> float:
+	return SWING_ZOOM * _battle.hero.reach / Characters.KATANA_REACH
 
 
 ## Draws a soldier's weapon thrust at the target, and the arrow of an archer.
@@ -320,7 +337,7 @@ func _make_fox_fire() -> Texture2D:
 
 
 ## One big picture of grass that repeats, so the floor costs a single draw.
-func _make_floor() -> Texture2D:
+static func make_floor() -> Texture2D:
 	var tileset := Sprites.texture("Backgrounds/Tilesets/TilesetFloor.png").get_image()
 	tileset.decompress()
 	tileset.convert(Image.FORMAT_RGBA8)

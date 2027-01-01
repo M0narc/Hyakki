@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/view/hud.gd" id="3"]
 [ext_resource type="Script" path="res://src/view/upgrade_menu.gd" id="4"]
 [ext_resource type="Script" path="res://src/view/end_screen.gd" id="5"]
+[ext_resource type="Script" path="res://src/view/character_select.gd" id="6"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -64,7 +65,7 @@ theme_override_constants/separation = 14
 [node name="Heading" type="Label" parent="Layer/Screen/UpgradeMenu/Center/Column"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Choose your path"
+text = "Choose an upgrade"
 horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="Layer/Screen/UpgradeMenu/Center/Column"]
@@ -111,6 +112,12 @@ layout_mode = 2
 text = "Press Esc to go on"
 horizontal_alignment = 1
 
+[node name="ChangePaused" type="Button" parent="Layer/Screen/PauseScreen/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Change warrior [C]"
+
 [node name="EndScreen" type="Control" parent="Layer/Screen"]
 unique_name_in_owner = true
 visible = false
@@ -155,3 +162,18 @@ unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Try again [R]"
+
+[node name="ChangeAfter" type="Button" parent="Layer/Screen/EndScreen/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Change warrior [C]"
+
+[node name="CharacterSelect" type="Control" parent="Layer/Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("6")

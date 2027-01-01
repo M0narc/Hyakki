@@ -285,6 +285,8 @@ func test_clear_empties() -> void:
 - [x] **Step 6:** Correr `.\test.cmd`. Esperado: `0 failed`.
 - [x] **Step 7:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add army path".
 
+> **Cambio de rumbo (2027-01-01):** antes de la tarea 7 entraron los personajes, con su propio [diseño](../specs/2027-01-01-personajes-design.md), ya implementado. Después, como tickets separados: **guardado** (menú principal y 4 slots, con su [diseño](../specs/2027-01-01-guardado-design.md) propuesto) y **selección de noche**. La tarea 9 deberá equilibrar personajes, no caminos mezclados. En la tarea 7, el golpe del jefe también debe poder frenarse con la barrera del Onmyōji (`Powers.block_hit`).
+
 ### Task 7: Shuten-dōji y final de la noche
 
 **Files:**

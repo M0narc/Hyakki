@@ -4,10 +4,6 @@ extends RefCounted
 
 const FIRST_LEVEL_XP := 5
 const XP_GROWTH := 8
-## Each rank in a path makes the rest of it likelier, up to a limit, so a
-## build can specialize without being locked in.
-const PATH_WEIGHT := 0.5
-const PATH_WEIGHT_RANKS := 3
 
 var level := 1
 var xp := 0
@@ -25,15 +21,6 @@ func rank(id: StringName) -> int:
 	return ranks.get(id, 0)
 
 
-## Combined ranks of every upgrade in a path.
-func path_ranks(path: StringName, catalog: Dictionary = Upgrades.DATA) -> int:
-	var total := 0
-	for id: StringName in ranks:
-		if catalog.has(id) and catalog[id].path == path:
-			total += ranks[id]
-	return total
-
-
 ## Spends the experience for one level. Returns false if there is not enough.
 func try_level_up() -> bool:
 	var needed := xp_needed(level)
@@ -44,8 +31,7 @@ func try_level_up() -> bool:
 	return true
 
 
-## Draws distinct upgrades, fewer if the catalog runs out. The very first
-## offer brings one of each path, so the player gets to know all of them.
+## Draws distinct upgrades from a catalog, all as likely. Fewer if it runs out.
 func offer(rng: RandomNumberGenerator, catalog: Dictionary) -> Array[StringName]:
 	var pool: Array[StringName] = []
 	for id: StringName in catalog:
@@ -53,30 +39,8 @@ func offer(rng: RandomNumberGenerator, catalog: Dictionary) -> Array[StringName]
 			pool.append(id)
 	var drawn: Array[StringName] = []
 	while drawn.size() < Upgrades.OFFER_SIZE and not pool.is_empty():
-		var candidates := pool
-		if ranks.is_empty():
-			candidates = _from_new_paths(pool, drawn, catalog)
-		var id := _draw(rng, candidates, catalog)
-		drawn.append(id)
-		pool.erase(id)
+		drawn.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
 	return drawn
-
-
-## Upgrades of the paths not drawn yet, or all of them if there are none.
-func _from_new_paths(pool: Array[StringName], drawn: Array[StringName],
-		catalog: Dictionary) -> Array[StringName]:
-	var seen := drawn.map(func(id: StringName) -> StringName: return catalog[id].path)
-	var new := pool.filter(func(id: StringName) -> bool: return not seen.has(catalog[id].path))
-	return pool if new.is_empty() else new
-
-
-## Picks one upgrade, more often from the paths the player already follows.
-func _draw(rng: RandomNumberGenerator, candidates: Array[StringName], catalog: Dictionary) -> StringName:
-	var weights := PackedFloat32Array()
-	for id in candidates:
-		var focus := mini(path_ranks(catalog[id].path, catalog), PATH_WEIGHT_RANKS)
-		weights.append(1.0 + PATH_WEIGHT * focus)
-	return candidates[rng.rand_weighted(weights)]
 
 
 ## Tells whether an upgrade is below its maximum and has its requirements.

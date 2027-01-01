@@ -106,8 +106,8 @@ func test_requirement_blocks() -> void:
 	eq(progression.offer(_rng(), catalog).size(), 2, "rank 3")
 
 
-## Upgrades of the path already chosen come up more often.
-func test_weight_favours_path() -> void:
+## Upgrades taken before are as likely as the rest.
+func test_every_card_is_as_likely() -> void:
 	var catalog := {
 		&"a": _upgrade(&"bushi"),
 		&"b": _upgrade(&"onmyodo"),
@@ -120,8 +120,8 @@ func test_weight_favours_path() -> void:
 	var first := {&"a": 0, &"b": 0, &"c": 0, &"d": 0}
 	for i in 2000:
 		first[progression.offer(rng, catalog)[0]] += 1
-	# Weights are 2.5, 1, 1 and 1, so "a" should come first 45% of the time.
-	ok(absf(first[&"a"] / 2000.0 - 2.5 / 5.5) < 0.05, "first picks: %s" % first)
+	for id: StringName in first:
+		ok(absf(first[id] / 2000.0 - 0.25) < 0.05, "first picks: %s" % first)
 
 
 ## With nothing left to offer, leveling up heals 20.
@@ -155,9 +155,11 @@ func test_bushi_effects() -> void:
 	_take(battle, &"iai", 2)
 	_take(battle, &"step")
 	_take(battle, &"hara")
+	_take(battle, &"odachi", 2)
 	near(battle.hero.damage, 14.0, "damage")
 	near(battle.hero.cooldown, 0.8, "cooldown")
 	near(battle.hero.speed, 86.4, "speed")
+	near(battle.hero.reach, 44.64, "reach")
 	near(battle.hero.hp, 70.0, "hp")
 	near(battle.hero.max_hp, 120.0, "max hp")
 
@@ -171,3 +173,16 @@ func test_no_choice_after_dying() -> void:
 	battle.tick(STEP, Vector2.ZERO)
 	eq(battle.outcome, Battle.Outcome.LOST, "outcome")
 	eq(battle.pending.size(), 0, "options")
+
+
+## Every ten kills give back one health per rank, up to the maximum.
+func test_zanshin_heals_on_kills() -> void:
+	var battle := _battle()
+	_take(battle, &"zanshin", 2)
+	battle.hero.hp = 50.0
+	for i in 10:
+		battle.damage_enemy(Enemies.make(&"chochin", Vector2(300, 0)), 99.0)
+	near(battle.hero.hp, 52.0, "after ten kills")
+	battle.hero.hp = battle.hero.max_hp
+	battle.damage_enemy(Enemies.make(&"chochin", Vector2(300, 0)), 99.0)
+	near(battle.hero.hp, battle.hero.max_hp, "at full health")

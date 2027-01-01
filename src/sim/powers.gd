@@ -1,13 +1,14 @@
 class_name Powers
 extends RefCounted
-## The Onmyodo path: talismans, fox fires and lightning. How many of each
-## comes from the upgrade ranks.
+## The Onmyodo path: talismans, fox fires, lightning and the barrier. How many
+## of each comes from the upgrade ranks.
 
 ## Talismans in flight: {position, target, damage}.
 var projectiles: Array[Dictionary] = []
 
 var _ofuda_wait := 0.0
 var _raijin_wait := 0.0
+var _barrier_wait := 0.0
 ## For each fire, enemy to the moment it can be burnt again.
 var _burns: Array[Dictionary] = []
 
@@ -18,6 +19,22 @@ func tick(battle: Battle, delta: float) -> void:
 	_throw_ofuda(battle, delta)
 	_burn(battle)
 	_strike_raijin(battle, delta)
+	_barrier_wait = maxf(_barrier_wait - delta, 0.0)
+
+
+## Tells whether the barrier is ready to stop a hit.
+func is_barrier_up(battle: Battle) -> bool:
+	return battle.progression.rank(&"kekkai") > 0 and _barrier_wait <= Battle.READY
+
+
+## Spends the barrier on a hit. Returns false if it was not up.
+func block_hit(battle: Battle) -> bool:
+	if not is_barrier_up(battle):
+		return false
+	var extra_ranks := battle.progression.rank(&"kekkai") - 1
+	_barrier_wait = Spells.KEKKAI_COOLDOWN - Upgrades.DATA[&"kekkai"].amount * extra_ranks
+	battle.events.append({type = &"block", position = battle.hero.position})
+	return true
 
 
 ## Where the fox fires are now, evenly spread around the hero.
@@ -60,7 +77,7 @@ func _throw_ofuda(battle: Battle, delta: float) -> void:
 		return
 	targets.sort_custom(func(a: Unit, b: Unit) -> bool:
 		return from.distance_squared_to(a.position) < from.distance_squared_to(b.position))
-	_ofuda_wait = Spells.OFUDA_COOLDOWN
+	_ofuda_wait = _hastened(battle, Spells.OFUDA_COOLDOWN)
 	for i in count:
 		projectiles.append({
 			position = from,
@@ -83,7 +100,7 @@ func _burn(battle: Battle) -> void:
 			var touch := Spells.KITSUNEBI_RADIUS + enemy.radius
 			if burnt.has(enemy) or fires[i].distance_to(enemy.position) > touch:
 				continue
-			burnt[enemy] = battle.time + Spells.KITSUNEBI_COOLDOWN
+			burnt[enemy] = battle.time + _hastened(battle, Spells.KITSUNEBI_COOLDOWN)
 			battle.damage_enemy(enemy, _scaled(battle, Spells.KITSUNEBI_DAMAGE))
 
 
@@ -96,7 +113,7 @@ func _strike_raijin(battle: Battle, delta: float) -> void:
 	var targets := battle.alive_within(battle.hero.position, Spells.RAIJIN_RANGE)
 	if targets.is_empty():
 		return
-	_raijin_wait = Spells.RAIJIN_COOLDOWN
+	_raijin_wait = _hastened(battle, Spells.RAIJIN_COOLDOWN)
 	var left := targets.duplicate()
 	for i in count:
 		if left.is_empty():
@@ -110,3 +127,8 @@ func _strike_raijin(battle: Battle, delta: float) -> void:
 ## Damage of a power with the bonus of the seal.
 func _scaled(battle: Battle, damage: float) -> float:
 	return damage * (1.0 + Upgrades.DATA[&"seal"].amount * battle.progression.rank(&"seal"))
+
+
+## Wait of a power with the bonus of Kuji-in.
+func _hastened(battle: Battle, wait: float) -> float:
+	return wait * (1.0 - Upgrades.DATA[&"kujiin"].amount * battle.progression.rank(&"kujiin"))

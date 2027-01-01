@@ -2,6 +2,7 @@ class_name Main
 extends Node
 ## Runs the night: reads the keys, advances the battle and opens the menus.
 
+## Null until a character is chosen.
 var battle: Battle
 
 var _paused := false
@@ -10,25 +11,37 @@ var _paused := false
 @onready var hud: Hud = %Hud
 @onready var menu: UpgradeMenu = %UpgradeMenu
 @onready var end_screen: EndScreen = %EndScreen
+@onready var select: CharacterSelect = %CharacterSelect
 @onready var _pause_screen: Control = %PauseScreen
 
 
-## Prepares the menus and starts the first night.
+## Prepares the menus and asks for a character.
 func _ready() -> void:
 	%Screen.theme = GameUi.make_theme()
 	menu.chosen.connect(_on_upgrade_chosen)
-	end_screen.restart.connect(func() -> void: start(randi()))
-	start(randi())
+	select.chosen.connect(func(id: StringName) -> void: start(randi(), id))
+	end_screen.restart.connect(func() -> void: start(randi(), battle.character))
+	end_screen.change.connect(change_warrior)
+	%ChangePaused.pressed.connect(change_warrior)
+	change_warrior()
 
 
 ## Starts a new night from the beginning.
-func start(night_seed: int) -> void:
-	battle = Battle.new(night_seed)
+func start(night_seed: int, character: StringName) -> void:
+	battle = Battle.new(night_seed, character)
+	select.hide()
 	menu.hide()
 	end_screen.hide()
 	set_paused(false)
 	view.show_battle(battle)
 	hud.show_battle(battle)
+
+
+## Leaves the night, if any, and goes back to the characters.
+func change_warrior() -> void:
+	end_screen.hide()
+	set_paused(false)
+	select.open(battle.character if battle != null else select.selected)
 
 
 ## Pauses or resumes the night.
@@ -54,6 +67,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("pause"):
 		set_paused(not _paused)
+	elif event.is_action_pressed("change_warrior") and _paused:
+		change_warrior()
 	elif event.is_action_pressed("toggle_order") and not _paused:
 		battle.toggle_order()
 
@@ -66,6 +81,8 @@ func _notification(what: int) -> void:
 
 ## False while a menu waits for an answer.
 func _is_playing() -> bool:
+	if select.visible:
+		return false
 	return battle.outcome == Battle.Outcome.RUNNING and battle.pending.is_empty()
 
 
