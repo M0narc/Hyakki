@@ -25,6 +25,8 @@ var army := Army.new()
 ## Upgrades to choose from. The night waits while there are any.
 var pending: Array[StringName] = []
 var enemies: Array[Unit] = []
+## Null until the end of the night.
+var boss: Boss
 ## Experience on the ground: {position, xp}.
 var souls: Array[Dictionary] = []
 ## What happened during the last tick, for drawing and sound. Each one has a
@@ -66,11 +68,15 @@ func tick(delta: float, move: Vector2) -> void:
 	powers.tick(self, delta)
 	army.tick(self, delta)
 	_touch(delta)
+	if boss != null:
+		boss.tick(self, delta)
 	_remove_dead()
 	army.bury_fallen(self)
 	_collect_souls()
 	if not hero.is_alive():
 		outcome = Outcome.LOST
+	elif boss != null and not boss.unit.is_alive():
+		outcome = Outcome.WON
 	else:
 		_level_up()
 
@@ -90,6 +96,19 @@ func toggle_order() -> void:
 	if _path() != &"army":
 		return
 	army.order = Army.Order.ESCORT if army.order == Army.Order.CHARGE else Army.Order.CHARGE
+
+
+## Brings the boss in. There is never more than one alive.
+func summon_boss(position: Vector2) -> void:
+	if boss != null and boss.unit.is_alive():
+		return
+	boss = Boss.new(position)
+	enemies.append(boss.unit)
+
+
+## Tells the boss apart from the horde.
+func is_boss(unit: Unit) -> bool:
+	return boss != null and boss.unit == unit
 
 
 ## Living enemies at that distance or closer.
@@ -126,6 +145,13 @@ func damage_enemy(enemy: Unit, amount: float) -> void:
 	events.append({type = &"death", position = enemy.position, kind = enemy.kind})
 	if enemy.xp > 0:
 		souls.append({position = enemy.position, xp = enemy.xp})
+
+
+## Every hit on the hero or a soldier goes through here.
+func hurt_ally(ally: Unit, amount: float) -> void:
+	ally.hurt(amount)
+	var type := &"hero_hit" if ally == hero else &"ally_hit"
+	events.append({type = type, position = ally.position, amount = amount, unit = ally})
 
 
 ## Picks up the souls near the hero and adds their experience.
@@ -202,6 +228,8 @@ func _move_enemies(delta: float) -> void:
 		var to_prey := prey.position - enemy.position
 		var gap := maxf(to_prey.length() - enemy.radius - prey.radius, 0.0)
 		var advance := to_prey.normalized() * minf(enemy.speed * delta, gap)
+		if is_boss(enemy) and boss.is_slamming():
+			advance = Vector2.ZERO
 		var push := _separation(enemy).limit_length(SEPARATION_SPEED * delta)
 		enemy.position += advance + push
 
@@ -264,9 +292,7 @@ func _touch(delta: float) -> void:
 		enemy.cd_left = enemy.cooldown
 		if prey == hero and powers.block_hit(self):
 			continue
-		prey.hurt(enemy.damage)
-		var type := &"hero_hit" if prey == hero else &"ally_hit"
-		events.append({type = type, position = prey.position, amount = enemy.damage, unit = prey})
+		hurt_ally(prey, enemy.damage)
 
 
 ## Takes dead enemies out of the night.

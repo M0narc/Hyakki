@@ -31,6 +31,8 @@ const WEAPONS: Dictionary[StringName, Dictionary] = {
 	&"samurai": {path = "Items/WeaponCharacter/Katana/SpriteInHand.png", angle = -PI / 2.0},
 }
 
+const MARK_COLOR := Color("ff4a3d")
+
 const FLASH_TIME := 0.12
 const FLASH_COLOR := Color(4.0, 4.0, 4.0)
 const HURT_COLOR := Color(4.0, 0.6, 0.6)
@@ -47,6 +49,7 @@ const LIFETIMES: Dictionary[StringName, float] = {
 	&"ally_attack": 0.2,
 	&"bolt": 0.35,
 	&"block": 0.3,
+	&"slam": 0.4,
 	&"hit": 0.5,
 	&"hero_hit": 0.6,
 }
@@ -149,7 +152,9 @@ func _draw() -> void:
 	var visible_area := Rect2(_camera.position - screen / 2.0, screen)
 	draw_texture_rect_region(_floor, visible_area, visible_area)
 	_draw_souls(visible_area)
+	_draw_mark()
 	_draw_units(visible_area.grow(48.0))
+	_draw_mark_edge()
 	_draw_powers()
 	_draw_effects()
 
@@ -162,6 +167,43 @@ func _draw_souls(area: Rect2) -> void:
 			var bob := sin(_battle.time * 4.0 + soul.position.x) * 1.5
 			var at: Vector2 = (soul.position + Vector2(0.0, bob)).round()
 			draw_texture_rect(gem, Rect2(at - Vector2(5, 5), Vector2(10, 10)), false)
+
+
+## Draws where the boss is about to strike. The inside fills up as the blow
+## gets closer.
+func _draw_mark() -> void:
+	if not _is_marked():
+		return
+	var slam := _battle.boss.slam
+	var center: Vector2 = slam.position.round()
+	var progress: float = 1.0 - slam.left / Enemies.SLAM_WARNING
+	draw_circle(center, Enemies.SLAM_RADIUS, Color(MARK_COLOR, 0.2))
+	draw_circle(center, Enemies.SLAM_RADIUS * clampf(progress, 0.0, 1.0), Color(MARK_COLOR, 0.3))
+
+
+## Draws the edge of the mark over the units, or the horde would hide it.
+func _draw_mark_edge() -> void:
+	if _is_marked():
+		draw_arc(_battle.boss.slam.position.round(), Enemies.SLAM_RADIUS, 0.0, TAU, 48, MARK_COLOR, 2.0)
+
+
+## Tells whether the boss is about to strike.
+func _is_marked() -> bool:
+	return _battle.boss != null and _battle.boss.is_slamming()
+
+
+## What the boss is doing, as the {kind, time} of its picture: walking,
+## preparing the blow or striking.
+func boss_pose() -> Dictionary:
+	var boss := _battle.boss
+	if boss.is_slamming():
+		var progress: float = 1.0 - boss.slam.left / Enemies.SLAM_WARNING
+		return {kind = &"shuten_charge", time = Sprites.time_at(&"shuten_charge", progress)}
+	for effect in _effects:
+		if effect.type == &"slam":
+			var progress: float = effect.age / LIFETIMES[&"slam"]
+			return {kind = &"shuten_attack", time = Sprites.time_at(&"shuten_attack", progress)}
+	return {kind = &"shuten", time = _battle.time}
 
 
 ## Draws shadows first, then units from back to front.
@@ -220,7 +262,10 @@ func _draw_unit(unit: Unit) -> void:
 	elif _soldiers.has(unit):
 		facing = _soldiers[unit].facing
 		time = time if _soldiers[unit].walking else 0.0
-	var frame := Sprites.frame(unit.kind, facing, time)
+	var pose := {kind = unit.kind, time = time}
+	if _battle.is_boss(unit):
+		pose = boss_pose()
+	var frame := Sprites.frame(pose.kind, facing, pose.time)
 	var size: Vector2 = frame.region.size
 	var feet := Vector2(unit.position.x, _feet(unit) + 2.0 + frame.margin)
 	var target := Rect2((feet - Vector2(size.x / 2.0, size.y)).round(), size)
@@ -252,7 +297,7 @@ func _draw_powers() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Draws sword swings, lightning and smoke, with damage numbers on top.
+## Draws sword swings, lightning, the blow of the boss and smoke, with damage numbers on top.
 func _draw_effects() -> void:
 	for effect in _effects:
 		var progress: float = effect.age / LIFETIMES[effect.type]
@@ -272,6 +317,11 @@ func _draw_effects() -> void:
 				# The sheet is 28 px tall: its lower end touches the target.
 				_draw_strip("FX/Elemental/Thunder/SpriteSheet.png", 8, progress,
 						effect.position + Vector2(0.0, -14.0 * BOLT_ZOOM), 0.0, BOLT_ZOOM)
+			&"slam":
+				var shock := MARK_COLOR.lightened(0.5)
+				shock.a = 1.0 - progress
+				draw_circle(effect.position.round(), Enemies.SLAM_RADIUS, Color(shock, shock.a * 0.5))
+				draw_arc(effect.position.round(), Enemies.SLAM_RADIUS * (1.0 + 0.25 * progress), 0.0, TAU, 48, shock, 3.0)
 			&"ally_attack":
 				_draw_attack(effect, progress)
 			&"death", &"ally_death":

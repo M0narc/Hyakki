@@ -114,3 +114,23 @@ func test_buttons_work() -> void:
 	sandbox._physics_process(FRAME)
 	ok(sandbox.battle != null, "no battle")
 	sandbox.free()
+
+
+## The boss comes whole, one at a time, and beating it does not stop the test.
+func test_boss_on_demand() -> void:
+	var sandbox := _opened()
+	sandbox.spawn(&"shuten", 10)
+	sandbox.spawn(&"shuten", 1)
+	eq(sandbox.battle.enemies.size(), 1, "bosses")
+	ok(sandbox.battle.boss != null, "it is a common enemy")
+	if sandbox.battle.boss == null:
+		sandbox.free()
+		return
+	sandbox.battle.damage_enemy(sandbox.battle.boss.unit, 3000.0)
+	sandbox._physics_process(FRAME)
+	eq(sandbox.battle.outcome, Battle.Outcome.RUNNING, "after beating it")
+	sandbox.spawn(&"shuten", 1)
+	ok(sandbox.battle.boss.unit.is_alive(), "another one")
+	sandbox.clear_enemies()
+	eq(sandbox.battle.boss, null, "after clearing")
+	sandbox.free()

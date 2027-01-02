@@ -25,10 +25,15 @@ static func kinds_at(time: float) -> Array[StringName]:
 	return kinds
 
 
-## Brings in the enemies due since the last tick.
+## Brings in the enemies due since the last tick. Once it is time for the
+## boss, only the boss.
 func tick(battle: Battle, delta: float) -> void:
 	_bring_back_lost(battle)
 	if not battle.spawning:
+		return
+	if battle.time >= Enemies.DATA[&"shuten"].from:
+		if battle.boss == null:
+			battle.summon_boss(_spawn_point(battle))
 		return
 	_due += rate_at(battle.time) * delta
 	while _due >= 1.0:
@@ -38,10 +43,10 @@ func tick(battle: Battle, delta: float) -> void:
 			battle.enemies.append(Enemies.make(kind, _spawn_point(battle)))
 
 
-## Moves enemies left far behind back around the hero.
+## Moves enemies left far behind back around the hero, except the boss.
 func _bring_back_lost(battle: Battle) -> void:
 	for enemy in battle.enemies:
-		if enemy.position.distance_to(battle.hero.position) > Waves.LOST_DISTANCE:
+		if enemy.position.distance_to(battle.hero.position) > Waves.LOST_DISTANCE and not battle.is_boss(enemy):
 			enemy.position = _spawn_point(battle)
 
 
