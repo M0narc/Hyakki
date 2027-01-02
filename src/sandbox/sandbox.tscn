@@ -64,9 +64,9 @@ theme_override_constants/outline_size = 3
 [node name="Help" type="Label" parent="Layer/Screen"]
 layout_mode = 0
 offset_left = 126.0
-offset_top = 336.0
+offset_top = 302.0
 offset_right = 500.0
-offset_bottom = 352.0
+offset_bottom = 318.0
 theme_override_colors/font_outline_color = Color(0.106, 0.078, 0.125, 1)
 theme_override_constants/outline_size = 3
 text = "SANDBOX   [Esc] freeze   [R] start over"

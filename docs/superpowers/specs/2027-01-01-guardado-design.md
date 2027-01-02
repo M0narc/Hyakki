@@ -43,7 +43,7 @@ De cada guerrero, por separado, en `characters`:
 - El progreso son estos récords: las cartas y los niveles siguen siendo de cada noche. Si más adelante hay mejoras permanentes, también irán por guerrero.
 - Se guarda al crear la sesión, al empezar cada noche y al terminarla.
 - Una noche **abandonada** desde la pausa o cerrando el juego no cuenta: ni suma ni mejora récords.
-- Hasta que exista el jefe (tarea 7) no se puede ganar, así que `wins` queda en 0.
+- `wins` sube al derrotar al jefe (tarea 7).
 
 ## Recorrido
 

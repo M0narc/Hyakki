@@ -10,6 +10,7 @@ func test_every_unit_has_a_frame() -> void:
 	kinds.append_array(Characters.DATA.keys())
 	kinds.append_array(Enemies.DATA.keys())
 	kinds.append_array(Allies.DATA.keys())
+	kinds.append_array([&"shuten_charge", &"shuten_attack"])
 	for kind in kinds:
 		for facing: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			for time: float in [0.0, 0.4, 100.0]:
@@ -36,6 +37,10 @@ func test_walk_is_animated() -> void:
 ## The margin of each sheet matches its image, so nobody floats.
 func test_margin_reaches_the_feet() -> void:
 	for kind: StringName in Sprites.SHEETS:
+		# Its blade sweeps below the feet. It stands like the charge.
+		if kind == &"shuten_attack":
+			eq(Sprites.SHEETS[kind].margin, Sprites.SHEETS[&"shuten_charge"].margin, "attack margin")
+			continue
 		var frame := Sprites.frame(kind, Vector2.DOWN, 0.0)
 		var image: Image = frame.texture.get_image()
 		if image.is_compressed():

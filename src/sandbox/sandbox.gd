@@ -48,8 +48,12 @@ func reset(character: StringName) -> void:
 	_build_upgrades()
 
 
-## Brings enemies in around the hero, up to the limit of the game.
+## Brings enemies in around the hero, up to the limit of the game. There is
+## only one boss at a time.
 func spawn(kind: StringName, amount: int) -> void:
+	if kind == &"shuten":
+		battle.summon_boss(battle.hero.position + Vector2(SPAWN_DISTANCE, 0.0))
+		return
 	for i in mini(amount, Waves.MAX_ALIVE - battle.enemies.size()):
 		var direction := Vector2.from_angle(battle.rng.randf() * TAU)
 		battle.enemies.append(Enemies.make(kind, battle.hero.position + direction * SPAWN_DISTANCE))
@@ -68,6 +72,7 @@ func spawn_dummy() -> void:
 ## Takes every enemy away.
 func clear_enemies() -> void:
 	battle.enemies.clear()
+	battle.boss = null
 
 
 ## Adds a rank of an upgrade, ignoring what it requires.
@@ -108,6 +113,7 @@ func _step(delta: float, move: Vector2) -> void:
 	battle.pending.clear()
 	if immortal:
 		battle.hero.hp = battle.hero.max_hp
+	if immortal or battle.outcome == Battle.Outcome.WON:
 		battle.outcome = Battle.Outcome.RUNNING
 	for event in battle.events:
 		if event.type == &"hit":

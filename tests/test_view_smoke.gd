@@ -426,3 +426,41 @@ func test_back_keeps_slot() -> void:
 	game.select.back.emit()
 	eq(game.main_menu.selected, 3, "slot")
 	_close(game)
+
+
+## Beating the boss shows the dawn and adds it to the warrior's progress.
+func test_beating_the_boss_wins() -> void:
+	var game := _game()
+	game.battle.summon_boss(Vector2(300, 0))
+	game.battle.damage_enemy(game.battle.boss.unit, 3000.0)
+	game._physics_process(FRAME)
+	ok(game.end_screen.visible, "no end screen")
+	eq(game.end_screen._title.text, "Dawn breaks", "title")
+	eq(game.saves.progress(0, &"bushi").wins, 1, "dawns")
+	_close(game)
+
+
+## The boss walks, raises its sword during the warning and then strikes.
+func test_boss_poses() -> void:
+	var game := _game()
+	game.battle.spawning = false
+	game.battle.summon_boss(Vector2(2000, 0))
+	var poses: Array[StringName] = []
+	for i in 420:
+		game._physics_process(FRAME)
+		var pose: StringName = game.view.boss_pose().kind
+		if poses.is_empty() or poses.back() != pose:
+			poses.append(pose)
+	eq(poses, [&"shuten", &"shuten_charge", &"shuten_attack", &"shuten"] as Array[StringName])
+	_close(game)
+
+
+## An arrow at the edge of the screen points at the boss while it is out of
+## sight.
+func test_arrow_to_the_boss() -> void:
+	var screen := Vector2(640, 360)
+	eq(Hud.edge_towards(Vector2(100, 50), screen), Vector2.INF, "in sight")
+	var right := Hud.edge_towards(Vector2(2000, 0), screen)
+	eq(right, Vector2(640 - Hud.EDGE, 180), "to the right")
+	var up := Hud.edge_towards(Vector2(0, -900), screen)
+	eq(up, Vector2(320, Hud.EDGE), "above")

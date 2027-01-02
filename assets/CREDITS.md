@@ -9,6 +9,8 @@
 Files used, unmodified and with the paths they have in the pack:
 
 - `ninja_adventure/Actor/Boss/DemonCyclop/Walk.png`
+- `ninja_adventure/Actor/Boss/GiantRedSamurai/AttackRight.png`
+- `ninja_adventure/Actor/Boss/GiantRedSamurai/ChargeRight.png`
 - `ninja_adventure/Actor/Boss/GiantRedSamurai/Walk.png`
 - `ninja_adventure/Actor/Character/Hunter/SpriteSheet.png`
 - `ninja_adventure/Actor/Character/KnightGold/SpriteSheet.png`

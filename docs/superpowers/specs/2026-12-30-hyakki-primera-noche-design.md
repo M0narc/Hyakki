@@ -108,8 +108,10 @@ Se mueven a 95 px/s. Un soldado caído vuelve junto al samurái a los 12 s, con 
 - Cada enemigo daña por contacto cada 0,8 s, al samurái o al soldado que toque.
 - Aparecen por segundo: 1,0 desde 0:00; 2,0 desde 2:00; 3,0 desde 4:00; 4,5 desde 6:00; 6,0 desde 8:00. Nunca más de 300 vivos.
 - Peso de aparición: `chochin` 10, `kappa` 6, `hitodama` 5, `oni` 0,4.
-- Aparecen a 380 px del samurái. Si quedan a más de 600 px, se reubican a 380.
-- **Golpe del jefe:** cada 5 s marca un círculo de radio 56 durante 1 s y después hace 30 de daño adentro.
+- Aparecen a 380 px del samurái. Si quedan a más de 600 px, se reubican a 380, menos el jefe.
+- **Golpe del jefe:** cada 5 s marca un círculo de radio 56 durante 1 s y después hace 30 de daño adentro, al samurái y a sus soldados. El primero llega a los 5 s. La marca queda donde estaba el samurái, sin importar la distancia al jefe. La barrera del Onmyōji lo frena.
+- **Mientras marca, el jefe se queda quieto.** Es el momento para pegarle. Si muere durante el aviso, el golpe no cae.
+- **En pantalla:** el jefe tiene su barra de vida abajo, y una flecha señala dónde está cuando queda fuera de la vista.
 
 ## Enfoques considerados
 
@@ -141,7 +143,7 @@ Base: *Ninja Adventure*, de Pixel-boy y AAA. El `LICENSE.txt` y el `README.md` d
 | `kappa` | `Actor/Monster/KappaGreen` | 16×16 |
 | `hitodama` | `Actor/Monster/Spirit` | 16×16 |
 | `oni` | `Actor/Boss/DemonCyclop` | 50×50 |
-| `shuten` | `Actor/Boss/GiantRedSamurai` (`Walk`, `ChargeLeft/Right`, `AttackLeft/Right`) | 96×48 y 96×96 |
+| `shuten` | `Actor/Boss/GiantRedSamurai` (`Walk`, `ChargeRight`, `AttackRight`; hacia la izquierda se espejan) | 96×48 y 96×96 |
 | Corte de katana | `FX/Attack/SlashCurved` | 32×32 |
 | `ofuda` | `Items/Object/Paper` | 24×24 |
 | `kitsunebi` | `FX/Particle/Fire`, teñido de azul verdoso | 8×12 |

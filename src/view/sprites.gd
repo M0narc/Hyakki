@@ -31,6 +31,10 @@ const SHEETS: Dictionary[StringName, Dictionary] = {
 			size = Vector2i(50, 50), frames = 6, directions = false, margin = 7},
 	&"shuten": {path = "Actor/Boss/GiantRedSamurai/Walk.png",
 			size = Vector2i(96, 48), frames = 6, directions = false, margin = 5},
+	&"shuten_charge": {path = "Actor/Boss/GiantRedSamurai/ChargeRight.png",
+			size = Vector2i(96, 96), frames = 3, directions = false, margin = 18},
+	&"shuten_attack": {path = "Actor/Boss/GiantRedSamurai/AttackRight.png",
+			size = Vector2i(96, 96), frames = 4, directions = false, margin = 18},
 }
 
 static var _textures: Dictionary[String, Texture2D] = {}
@@ -50,6 +54,12 @@ static func frame(kind: StringName, facing: Vector2, time: float) -> Dictionary:
 		flipped = not sheet.directions and facing.x < 0.0,
 		margin = sheet.get("margin", 0),
 	}
+
+
+## The moment to ask [method frame] for, to play a sheet once from 0 to 1.
+static func time_at(kind: StringName, progress: float) -> float:
+	var frames: int = SHEETS[kind].frames
+	return minf(floorf(clampf(progress, 0.0, 1.0) * frames), frames - 1.0) / FPS + 0.5 / FPS
 
 
 ## Loads an image from the pack and keeps it for next time.

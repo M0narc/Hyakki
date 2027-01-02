@@ -6,6 +6,13 @@ extends RefCounted
 
 const TOUCH_COOLDOWN := 0.8
 
+## The blow of the boss: seconds from one mark to the next, seconds of
+## warning, and the size and damage of the circle.
+const SLAM_COOLDOWN := 5.0
+const SLAM_WARNING := 1.0
+const SLAM_RADIUS := 56.0
+const SLAM_DAMAGE := 30.0
+
 const DATA: Dictionary[StringName, Dictionary] = {
 	&"chochin": {hp = 10.0, speed = 35.0, damage = 5.0, xp = 1, radius = 6.0, from = 0.0, weight = 10.0},
 	&"kappa": {hp = 25.0, speed = 45.0, damage = 8.0, xp = 2, radius = 6.0, from = 120.0, weight = 6.0},

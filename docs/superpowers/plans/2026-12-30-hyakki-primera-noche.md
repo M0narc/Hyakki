@@ -287,6 +287,8 @@ func test_clear_empties() -> void:
 
 > **Cambio de rumbo (2027-01-01):** antes de la tarea 7 entraron los personajes, con su propio [diseño](../specs/2027-01-01-personajes-design.md), ya implementado. Después entró el **guardado** (menú principal y 4 slots, con su [diseño](../specs/2027-01-01-guardado-design.md)), también implementado, y un área de pruebas (`sandbox.cmd`, en `src/sandbox/`). Queda como ticket separado la **selección de noche**. La tarea 9 deberá equilibrar personajes, no caminos mezclados. En la tarea 7, el golpe del jefe también debe poder frenarse con la barrera del Onmyōji (`Powers.block_hit`).
 
+> **Orden desde acá (2027-01-02):** tarea 7 (jefe), tarea 10 (configuración de Claude), diseño y programación de la selección de noche, tarea 8 (sonido y ambiente), tarea 9 (equilibrio, rendimiento y ejecutable) y revisión final. Los números de las tareas no cambian.
+
 ### Task 7: Shuten-dōji y final de la noche
 
 **Files:**
@@ -298,7 +300,7 @@ func test_clear_empties() -> void:
 - Consumes: `Enemies.make`, `Battle.outcome`
 - Produces: `Boss.tick(battle: Battle, delta: float) -> void`, `Boss.unit: Unit`, `Boss.slam: Dictionary` (`{position, left}`, vacío si no hay golpe); `Battle.boss`
 
-- [ ] **Step 1: Escribir los tests**
+- [x] **Step 1: Escribir los tests**
 
 | Test | Comprobaciones |
 |---|---|
@@ -309,11 +311,11 @@ func test_clear_empties() -> void:
 | `test_boss_death_wins` | matarlo → `WON`, aunque queden comunes vivos |
 | `test_draw_is_lost` | samurái y jefe en 0 en el mismo paso → `LOST` |
 
-- [ ] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
-- [ ] **Step 3:** Implementar `Boss`; la marca queda fija donde estaba el samurái al empezar. El jefe no se reubica por distancia.
-- [ ] **Step 4:** Dibujar la marca, la barra de vida del jefe y sus animaciones: carga durante el segundo de aviso, ataque al golpear.
-- [ ] **Step 5:** Correr `.\test.cmd`. Esperado: `0 failed`.
-- [ ] **Step 6:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add boss and night ending".
+- [x] **Step 2:** Correr `.\test.cmd`. Esperado: fallan los nuevos.
+- [x] **Step 3:** Implementar `Boss`; la marca queda fija donde estaba el samurái al empezar. El jefe no se reubica por distancia.
+- [x] **Step 4:** Dibujar la marca, la barra de vida del jefe y sus animaciones: carga durante el segundo de aviso, ataque al golpear.
+- [x] **Step 5:** Correr `.\test.cmd`. Esperado: `0 failed`.
+- [x] **Step 6:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add boss and night ending".
 
 ### Task 8: Sonido y ambiente nocturno
 
