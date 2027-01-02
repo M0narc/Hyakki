@@ -1,7 +1,8 @@
 extends TestCase
 ## Keeps the code explained.
 
-const FOLDERS: Array[String] = ["res://src/data", "res://src/sim", "res://src/view", "res://tests"]
+const FOLDERS: Array[String] = ["res://src/data", "res://src/sim", "res://src/save", "res://src/view",
+		"res://src/sandbox", "res://tests"]
 
 
 ## Every function, tests included, has a "##" description right above it.

@@ -285,7 +285,7 @@ func test_clear_empties() -> void:
 - [x] **Step 6:** Correr `.\test.cmd`. Esperado: `0 failed`.
 - [x] **Step 7:** Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "add army path".
 
-> **Cambio de rumbo (2027-01-01):** antes de la tarea 7 entraron los personajes, con su propio [diseño](../specs/2027-01-01-personajes-design.md), ya implementado. Después, como tickets separados: **guardado** (menú principal y 4 slots, con su [diseño](../specs/2027-01-01-guardado-design.md) propuesto) y **selección de noche**. La tarea 9 deberá equilibrar personajes, no caminos mezclados. En la tarea 7, el golpe del jefe también debe poder frenarse con la barrera del Onmyōji (`Powers.block_hit`).
+> **Cambio de rumbo (2027-01-01):** antes de la tarea 7 entraron los personajes, con su propio [diseño](../specs/2027-01-01-personajes-design.md), ya implementado. Después entró el **guardado** (menú principal y 4 slots, con su [diseño](../specs/2027-01-01-guardado-design.md)), también implementado, y un área de pruebas (`sandbox.cmd`, en `src/sandbox/`). Queda como ticket separado la **selección de noche**. La tarea 9 deberá equilibrar personajes, no caminos mezclados. En la tarea 7, el golpe del jefe también debe poder frenarse con la barrera del Onmyōji (`Powers.block_hit`).
 
 ### Task 7: Shuten-dōji y final de la noche
 
@@ -359,7 +359,7 @@ func test_clear_empties() -> void:
 - [ ] **Step 3:** Ajustar solo `src/data/` hasta que cada camino gane entre 2 y 5 de 6 noches. Si algún número fijado en un test cambia, actualizar el test y la spec en la misma tarea. Dato de la tarea 6: en dos partidas automáticas con ejército, a los 3:20 estaban caídos 6 de 6 y 5 de 6 soldados.
 - [ ] **Step 4:** Confirmar con 6 semillas distintas, para no ajustar a las primeras.
 - [ ] **Step 5:** Medir en el juego abierto, con 300 enemigos y 13 soldados: 60 fps. Si no llega, usar la skill Godot Optimization antes de cambiar la arquitectura.
-- [ ] **Step 6:** Pedir permiso al usuario para descargar las plantillas de exportación oficiales de Godot 4.8. Exportar a `build/Hyakki.exe` y abrirlo.
+- [ ] **Step 6:** Pedir permiso al usuario para descargar las plantillas de exportación oficiales de Godot 4.8. Exportar a `build/Hyakki.exe`, sin `src/sandbox/` ni `tests/`, y abrirlo.
 - [ ] **Step 7:** Copiar `LICENSE.txt`, `assets/CREDITS.md` y los avisos de licencia de Godot (`Engine.get_license_text()` y `Engine.get_copyright_info()`) junto al ejecutable. Actualizar el estado y agregar cómo exportar en `README.md`.
 - [ ] **Step 8:** Correr `.\test.cmd`. Esperado: `0 failed`. Dejar los cambios sin commitear y avisar al usuario para que los revise. Mensaje sugerido: "balance first night and add windows export".
 

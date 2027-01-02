@@ -14,7 +14,9 @@ Survive ten minutes against hordes of obake, then face Shuten-dōji. Choose who 
 | **Onmyōji** | A caster of talismans, foxfire and lightning |
 | **Taishō** | A commander whose ashigaru, archers and samurai fight beside them |
 
-Controls: **WASD** to move, **Space** to switch the army's order (Taishō only), **1 / 2 / 3** to pick an upgrade, **Esc** to pause, **C** to change warrior from the pause or the end screen. Attacks are automatic.
+Controls: **WASD** to move, **Space** to switch the army's order (Taishō only), **1 / 2 / 3** to pick an upgrade, **Esc** to pause, **C** to change warrior and **M** for the main menu, both from the pause or the end screen. Attacks are automatic.
+
+There are four save slots. Each one is a session with the three warriors, and each warrior keeps their own records. On Windows they live in `%APPDATA%\Hyakki\saves`. A night left halfway does not count.
 
 ## Documents
 
@@ -22,12 +24,17 @@ Written in Spanish:
 
 - [Design](docs/superpowers/specs/2026-12-30-hyakki-primera-noche-design.md): rules, numbers, art and scope.
 - [Characters](docs/superpowers/specs/2027-01-01-personajes-design.md): the three warriors and the selection screen.
+- [Saves](docs/superpowers/specs/2027-01-01-guardado-design.md): the main menu and the save slots.
 - [Implementation plan](docs/superpowers/plans/2026-12-30-hyakki-primera-noche.md): nine test-driven tasks.
 
 ## Built with
 
 - [Godot 4.8](https://godotengine.org/) and GDScript, with no addons.
 - Art and audio from [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by Pixel-boy and AAA (CC0).
+
+## Running the game
+
+On Windows, from the project folder, `.\run.cmd` opens the game and `.\sandbox.cmd` opens a place to try things out: bring in any enemy, take any upgrade, skip minutes, be immortal and measure damage. The sandbox saves nothing.
 
 ## Running the tests
 

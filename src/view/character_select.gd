@@ -4,11 +4,12 @@ extends Control
 ## steps forward, in color.
 
 signal chosen(id: StringName)
+signal back
 
 const ZOOM := 4.0
 ## Distance between characters, and the height where they stand.
 const GAP := 180.0
-const GROUND := 196.0
+const GROUND := 180.0
 ## How far the selected one steps forward, and how fast (1 takes a second).
 const STEP_FORWARD := 18.0
 const STEP_SPEED := 6.0
@@ -23,6 +24,8 @@ var _ids: Array[StringName] = []
 ## Character to how far forward it is, from 0 to 1.
 var _steps: Dictionary[StringName, float] = {}
 var _time := 0.0
+## Warrior to their progress, as given by [method SaveSlots.progress].
+var _progress: Dictionary[StringName, Dictionary] = {}
 var _floor: Texture2D
 
 
@@ -36,9 +39,10 @@ func _ready() -> void:
 	hide()
 
 
-## Shows the characters with one of them already selected.
-func open(id: StringName) -> void:
+## Shows the characters and their progress, with one already selected.
+func open(id: StringName, progress: Dictionary[StringName, Dictionary]) -> void:
 	selected = id
+	_progress = progress
 	show()
 
 
@@ -58,7 +62,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## Selects and begins with the keyboard.
+## Selects, begins and goes back with the keyboard.
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
@@ -69,11 +73,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		chosen.emit(selected)
+	elif event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		back.emit()
 
 
 ## Selects what the mouse points at and begins with a click.
 func _gui_input(event: InputEvent) -> void:
 	if not event is InputEventMouse:
+		return
+	# Godot repeats the position when a screen opens under a still mouse.
+	if event is InputEventMouseMotion and event.relative.is_zero_approx():
 		return
 	var id := _at(event.position)
 	if id == &"":
@@ -98,15 +108,17 @@ func _select_next(side: int) -> void:
 
 ## Draws the floor, the characters and what the selected one is like.
 func _draw() -> void:
+	var middle := size.x / 2.0
 	draw_texture_rect(_floor, Rect2(Vector2.ZERO, size), true)
 	draw_rect(Rect2(Vector2.ZERO, size), SHADE)
-	_text(48.0, tr("Choose your warrior"), GameUi.PAPER, GameUi.LARGE)
+	GameUi.draw_centered(self, Vector2(middle, 48.0), tr("Choose your warrior"), GameUi.PAPER, GameUi.LARGE)
 	for id in _ids:
 		_draw_character(id)
 	var data := Characters.DATA[selected]
-	_text(282.0, tr(data.text), GameUi.PAPER)
-	_text(302.0, _summary(data), GameUi.GOLD)
-	_text(340.0, tr("[A/D] choose     [Enter] begin"), GameUi.PAPER.darkened(0.3))
+	GameUi.draw_centered(self, Vector2(middle, 290.0), tr(data.text), GameUi.PAPER)
+	GameUi.draw_centered(self, Vector2(middle, 308.0), _summary(data), GameUi.GOLD)
+	GameUi.draw_centered(self, Vector2(middle, 340.0),
+			tr("[A/D] choose     [Enter] begin     [Esc] back"), GameUi.PAPER.darkened(0.3))
 
 
 ## Draws one character with its shadow and its name.
@@ -123,7 +135,22 @@ func _draw_character(id: StringName) -> void:
 			frame.region, DIMMED.lerp(Color.WHITE, _steps[id]))
 	var data := Characters.DATA[id]
 	var color: Color = GameUi.PATH_COLORS[data.path] if is_selected else GameUi.PAPER.darkened(0.45)
-	_text(feet.y + 24.0, tr(data.name), color, GameUi.SMALL, at.x)
+	GameUi.draw_centered(self, feet + Vector2(0.0, 24.0), tr(data.name), color)
+	var lines := _progress_lines(id)
+	for i in lines.size():
+		GameUi.draw_centered(self, feet + Vector2(0.0, 40.0 + 14.0 * i), lines[i],
+				GameUi.PAPER if is_selected else GameUi.PAPER.darkened(0.45))
+
+
+## What a warrior has achieved in this session.
+func _progress_lines(id: StringName) -> Array[String]:
+	var done: Dictionary = _progress.get(id, SaveSlots.NO_PROGRESS)
+	if done.nights == 0:
+		return [tr("No nights yet")]
+	return [
+		tr("Best %s   Kills %d") % [GameUi.clock(done.best_time), done.best_kills],
+		tr("Dawns %d/%d") % [done.wins, done.nights],
+	]
 
 
 ## Health and what the character brings to the night.
@@ -134,11 +161,3 @@ func _summary(data: Dictionary) -> String:
 	for id: StringName in data.ranks:
 		gear.append(tr(Upgrades.DATA[id].name))
 	return tr("Health %d     Starts with: %s") % [data.hp, ", ".join(gear)]
-
-
-## Draws outlined text centered on a column, or on the screen.
-func _text(baseline: float, text: String, color: Color, font_size := GameUi.SMALL, center := -1.0) -> void:
-	var middle := size.x / 2.0 if center < 0.0 else center
-	var at := Vector2(roundf(middle - size.x / 2.0), roundf(baseline))
-	draw_string_outline(GameUi.font(), at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, 3, GameUi.INK)
-	draw_string(GameUi.font(), at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, color)
