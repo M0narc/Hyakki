@@ -1,6 +1,6 @@
 # Hyakki: menú principal y guardado (diseño)
 
-Estado: **propuesto**, sin programar. Sigue a [personajes y selección](2027-01-01-personajes-design.md), y cambia de ahí la pantalla con la que abre el juego.
+Estado: **aprobado e implementado** el 2027-01-01, con los ajustes del final. Sigue a [personajes y selección](2027-01-01-personajes-design.md), y cambia de ahí la pantalla con la que abre el juego.
 
 ## Intención
 
@@ -74,7 +74,7 @@ El juego abre acá. Los slots están en el mismo menú, sin una pantalla interme
    └────────────┘ └────────────┘ └────────────┘ └────────────┘
 
         [A/D] choose    [Enter] play    [Del] delete
-                            Quit
+                [Delete]      [Quit]
 ```
 
 - Al abrir queda elegido el último slot jugado, así que **Enter es "continuar"**: lleva a elegir guerrero con el último ya elegido, y otro Enter empieza la noche. Si no hay sesiones, queda elegido el primero.
@@ -146,3 +146,9 @@ Colores, distancias, marco de los slots y animaciones.
 1. `add save slots`: `SaveSlots`, la carpeta propia y sus tests.
 2. `add main menu`: la pantalla y el borrado.
 3. `save progress per warrior`: unión con la selección, la noche, la pausa y el final, más el README.
+
+## Ajustes al implementarlo
+
+- **"Delete" también es un botón**, para poder borrar solo con el mouse. Queda apagado en un slot vacío.
+- **Al volver al menú queda elegido el slot que se acaba de abrir**, no el último jugado. El último jugado se usa solo al abrir el juego.
+- **El cursor quieto no elige nada.** Si una pantalla se abría debajo del mouse, cambiaba la selección y Enter dejaba de ser "continuar".

@@ -6,6 +6,7 @@ const FONT_FILE: FontFile = preload("res://assets/ninja_adventure/Ui/Font/Normal
 ## The pixel font only keeps its shape at multiples of 11.
 const SMALL := 11
 const LARGE := 22
+const HUGE := 44
 ## Its space is a single pixel wide, which runs the words together.
 const EXTRA_SPACE := 3
 
@@ -47,6 +48,8 @@ static func make_theme() -> Theme:
 	theme.set_color("font_color", "Label", PAPER)
 	theme.set_color("font_color", "Button", PAPER)
 	theme.set_color("font_hover_color", "Button", Color.WHITE)
+	theme.set_color("font_disabled_color", "Button", PAPER.darkened(0.7))
+	theme.set_stylebox("disabled", "Button", box(INK, PAPER.darkened(0.7)))
 	theme.set_stylebox("normal", "Button", box(INK, PAPER.darkened(0.4)))
 	theme.set_stylebox("hover", "Button", box(INK.lightened(0.15), GOLD))
 	theme.set_stylebox("pressed", "Button", box(INK, GOLD))
@@ -73,6 +76,13 @@ static func label(text: String, size := SMALL, color := PAPER) -> Label:
 	made.add_theme_color_override("font_color", color)
 	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return made
+
+
+## Draws outlined text on a control, centered on a point of its baseline.
+static func draw_centered(on: Control, at: Vector2, text: String, color: Color, font_size := SMALL) -> void:
+	var left := Vector2(roundf(at.x - on.size.x / 2.0), roundf(at.y))
+	on.draw_string_outline(font(), left, text, HORIZONTAL_ALIGNMENT_CENTER, on.size.x, font_size, 3, INK)
+	on.draw_string(font(), left, text, HORIZONTAL_ALIGNMENT_CENTER, on.size.x, font_size, color)
 
 
 ## Turns seconds into minutes and seconds, as in 02:05.

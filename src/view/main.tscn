@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/view/upgrade_menu.gd" id="4"]
 [ext_resource type="Script" path="res://src/view/end_screen.gd" id="5"]
 [ext_resource type="Script" path="res://src/view/character_select.gd" id="6"]
+[ext_resource type="Script" path="res://src/view/main_menu.gd" id="7"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -118,6 +119,17 @@ layout_mode = 2
 focus_mode = 0
 text = "Change warrior [C]"
 
+[node name="LeavePaused" type="Button" parent="Layer/Screen/PauseScreen/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Main menu [M]"
+
+[node name="Warning" type="Label" parent="Layer/Screen/PauseScreen/Center/Column"]
+layout_mode = 2
+text = "This night will not count"
+horizontal_alignment = 1
+
 [node name="EndScreen" type="Control" parent="Layer/Screen"]
 unique_name_in_owner = true
 visible = false
@@ -157,6 +169,12 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
+[node name="Records" type="Label" parent="Layer/Screen/EndScreen/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.722, 0.294, 1)
+horizontal_alignment = 1
+
 [node name="Again" type="Button" parent="Layer/Screen/EndScreen/Center/Column"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -169,6 +187,12 @@ layout_mode = 2
 focus_mode = 0
 text = "Change warrior [C]"
 
+[node name="LeaveAfter" type="Button" parent="Layer/Screen/EndScreen/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Main menu [M]"
+
 [node name="CharacterSelect" type="Control" parent="Layer/Screen"]
 unique_name_in_owner = true
 visible = false
@@ -177,3 +201,100 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("6")
+
+[node name="MainMenu" type="Control" parent="Layer/Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("7")
+
+[node name="Buttons" type="HBoxContainer" parent="Layer/Screen/MainMenu"]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 256.0
+offset_right = 615.0
+offset_bottom = 288.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="AskDelete" type="Button" parent="Layer/Screen/MainMenu/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(110, 0)
+focus_mode = 0
+text = "Delete [Del]"
+
+[node name="Quit" type="Button" parent="Layer/Screen/MainMenu/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(110, 0)
+focus_mode = 0
+text = "Quit"
+
+[node name="DeleteQuestion" type="Control" parent="Layer/Screen/MainMenu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="ColorRect" parent="Layer/Screen/MainMenu/DeleteQuestion"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.08, 0.94)
+
+[node name="Center" type="CenterContainer" parent="Layer/Screen/MainMenu/DeleteQuestion"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Layer/Screen/MainMenu/DeleteQuestion/Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="Layer/Screen/MainMenu/DeleteQuestion/Center/Column"]
+layout_mode = 2
+text = "Delete this game and its three warriors?
+This cannot be undone."
+horizontal_alignment = 1
+
+[node name="Answers" type="HBoxContainer" parent="Layer/Screen/MainMenu/DeleteQuestion/Center/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Keep" type="Button" parent="Layer/Screen/MainMenu/DeleteQuestion/Center/Column/Answers"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+focus_mode = 0
+text = "Keep"
+
+[node name="Delete" type="Button" parent="Layer/Screen/MainMenu/DeleteQuestion/Center/Column/Answers"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+focus_mode = 0
+text = "Delete"
+
+[node name="Notice" type="Label" parent="Layer/Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 8.0
+offset_top = 40.0
+offset_right = 208.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(0.847, 0.263, 0.231, 1)
+theme_override_colors/font_outline_color = Color(0.106, 0.078, 0.125, 1)
+theme_override_constants/outline_size = 3
